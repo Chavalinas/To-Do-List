@@ -19,9 +19,9 @@ USE todolist;
 -- El correo es UNIQUE: no puede haber dos cuentas con el mismo correo.
 CREATE TABLE IF NOT EXISTS usuario (
     id_usuario  INT           NOT NULL AUTO_INCREMENT,
-    nombre      VARCHAR(100)  NOT NULL,
+    nombre_usuario   VARCHAR(100)  NOT NULL,
     correo      VARCHAR(255)  NOT NULL,
-    contrasena  CHAR(64)      NOT NULL,
+    contrasena_hash  VARCHAR(255)  NOT NULL,
     PRIMARY KEY (id_usuario),
     UNIQUE KEY uq_usuario_correo (correo)
 ) ENGINE = InnoDB;

@@ -76,7 +76,7 @@ int UsuarioDAO::registrar(
     // La contrasena se guarda como hash SHA-256 (64 caracteres),
     // nunca como texto plano. No se le quitan espacios.
     string consulta =
-        "INSERT INTO usuario (nombre, correo, contrasena) VALUES ('" +
+        "INSERT INTO usuario (nombre_usuario, correo, contrasena_hash) VALUES ('" +
         escapar(conexion, recortarEspacios(nombre)) + "', '" +
         escapar(conexion, recortarEspacios(correo)) + "', SHA2('" +
         escapar(conexion, contrasena) + "', 256))";
@@ -104,9 +104,9 @@ unique_ptr<Usuario> UsuarioDAO::iniciarSesion(
 
     // Se compara el hash de lo que escribio con el hash guardado.
     string consulta =
-        "SELECT id_usuario, nombre, correo FROM usuario "
+        "SELECT id_usuario, nombre_usuario, correo FROM usuario "
         "WHERE correo = '" + escapar(conexion, recortarEspacios(correo)) +
-        "' AND contrasena = SHA2('" + escapar(conexion, contrasena) +
+        "' AND contrasena_hash = SHA2('" + escapar(conexion, contrasena) +
         "', 256)";
 
     if (mysql_query(conexion, consulta.c_str()) != 0)
