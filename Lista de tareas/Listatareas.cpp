@@ -1,38 +1,57 @@
 #include "Listatareas.h"
-#include "../fecha.h"
+#include "../TareaSinFecha.h"
+#include "../TareaConFecha.h"
 
 #include <stdexcept>
 #include <utility>
+#include <algorithm>
 
 using namespace std;
-
-// CONSULTAS GENERALES
-
-// Indica si la fecha actual debe ir despues de la siguiente.
-// Las tareas sin fecha limite quedan al final.
-static bool vaDespuesPorFecha(
-    const string& actual,
-    const string& siguiente
-)
-{
-    if (actual.empty())
-    {
-        return !siguiente.empty();
-    }
-
-    if (siguiente.empty())
-    {
-        return false;
-    }
-
-    return Fecha::desdeTexto(siguiente)
-        < Fecha::desdeTexto(actual);
-}
 
 // CONSTRUCTOR
 ListaTareas::ListaTareas()
 {
     siguienteId = 1;
+}
+
+// CREAR TAREA DEL TIPO CORRECTO
+// La fecha limite decide que clase hija se crea.
+unique_ptr<Tarea> ListaTareas::crearTarea(
+    const string& titulo,
+    const string& descripcion,
+    bool prioritaria,
+    const string& fechaLimite
+)
+{
+    if (fechaLimite.empty())
+    {
+        return make_unique<TareaSinFecha>(
+            titulo,
+            descripcion,
+            prioritaria
+        );
+    }
+
+    return make_unique<TareaConFecha>(
+        titulo,
+        descripcion,
+        fechaLimite,
+        prioritaria
+    );
+}
+
+// BUSCAR POSICION EN EL VECTOR
+int ListaTareas::buscarPosicion(int id) const
+{
+    for (size_t i = 0; i < tareas.size(); i++)
+    {
+        if (tareas[i]->obtenerId() == id)
+        {
+            return static_cast<int>(i);
+        }
+    }
+
+    return -1;
 }
 
 // AÑADIR TAREA
@@ -45,11 +64,27 @@ int ListaTareas::agregarTarea(unique_ptr<Tarea> tarea)
         );
     }
 
-    int id = siguienteId;
+    // Si no trae ID, se le asigna el siguiente.
+    if (tarea->obtenerId() == 0)
+    {
+        tarea->asignarId(siguienteId);
+    }
 
-    tarea->asignarId(id);
+    int id = tarea->obtenerId();
 
-    siguienteId++;
+    if (buscarPosicion(id) != -1)
+    {
+        throw invalid_argument(
+            "Ya existe una tarea con ese ID."
+        );
+    }
+
+    // El siguiente ID siempre queda despues del mas grande,
+    // asi nunca se repite un ID (aunque venga de la base de datos).
+    if (id >= siguienteId)
+    {
+        siguienteId = id + 1;
+    }
 
     tareas.push_back(move(tarea));
 
@@ -59,43 +94,19 @@ int ListaTareas::agregarTarea(unique_ptr<Tarea> tarea)
 // BUSCAR TAREA
 Tarea* ListaTareas::buscarTarea(int id) const
 {
-    for (size_t i = 0; i < tareas.size(); i++)
+    int posicion = buscarPosicion(id);
+
+    if (posicion == -1)
     {
-        if (tareas[i]->obtenerId() == id)
-        {
-            return tareas[i].get();
-        }
+        return nullptr;
     }
 
-    return nullptr;
+    return tareas[posicion].get();
 }
 
-// ELIMINAR TAREA
-// Los IDs de las demas tareas se conservan.
-bool ListaTareas::eliminarTarea(int id)
-{
-    for (size_t i = 0; i < tareas.size(); i++)
-    {
-        if (tareas[i]->obtenerId() == id)
-        {
-            tareas.erase(tareas.begin() + i);
-
-            return true;
-        }
-    }
-
-    return false;
-}
-
-// EXISTENCIA Y CANTIDAD
 bool ListaTareas::existeTarea(int id) const
 {
-    return buscarTarea(id) != nullptr;
-}
-
-int ListaTareas::cantidad() const
-{
-    return static_cast<int>(tareas.size());
+    return buscarPosicion(id) != -1;
 }
 
 int ListaTareas::obtenerUltimoId() const
@@ -103,84 +114,106 @@ int ListaTareas::obtenerUltimoId() const
     return siguienteId - 1;
 }
 
-// LISTADOS
-vector<Tarea*> ListaTareas::obtenerTareas(
-    TipoListado tipo
+// EDITAR TAREA
+// Se crea un objeto nuevo con los datos nuevos (los constructores validan).
+// Si algo falla, la tarea original queda igual.
+unique_ptr<Tarea> ListaTareas::crearVersionEditada(
+    int id,
+    const string& titulo,
+    const string& descripcion,
+    bool prioritaria,
+    const string& fechaLimite
 ) const
 {
-    vector<Tarea*> vista;
+    Tarea* original = buscarTarea(id);
 
-    // Primero altas y despues bajas.
-    if (tipo == TipoListado::PRIORIDAD)
+    if (!original)
     {
-        for (size_t i = 0; i < tareas.size(); i++)
-        {
-            if (
-                tareas[i]->obtenerPrioridad()
-                == Prioridad::ALTA
-                )
-            {
-                vista.push_back(tareas[i].get());
-            }
-        }
-
-        for (size_t i = 0; i < tareas.size(); i++)
-        {
-            if (
-                tareas[i]->obtenerPrioridad()
-                == Prioridad::BAJA
-                )
-            {
-                vista.push_back(tareas[i].get());
-            }
-        }
-
-        return vista;
+        return nullptr;
     }
 
-    for (size_t i = 0; i < tareas.size(); i++)
+    unique_ptr<Tarea> editada;
+
+    // Se conserva la fecha de creacion original.
+    if (fechaLimite.empty())
     {
-        vista.push_back(tareas[i].get());
+        editada = make_unique<TareaSinFecha>(
+            titulo,
+            descripcion,
+            prioritaria,
+            original->obtenerFechaCreacion()
+        );
+    }
+    else
+    {
+        editada = make_unique<TareaConFecha>(
+            titulo,
+            descripcion,
+            fechaLimite,
+            prioritaria,
+            original->obtenerFechaCreacion()
+        );
     }
 
-    // Ordenamiento por fecha limite con Bubble Sort.
-    if (tipo == TipoListado::FECHA_LIMITE)
+    // Se conservan ID, estado y papelera.
+    editada->asignarId(original->obtenerId());
+    editada->modificarEstado(original->obtenerEstado());
+
+    if (original->estaEnPapelera())
     {
-        for (size_t i = 0; i < vista.size(); i++)
-        {
-            for (
-                size_t j = 0;
-                j + 1 < vista.size() - i;
-                j++
-                )
-            {
-                if (vaDespuesPorFecha(
-                    vista[j]->obtenerFechaLimite(),
-                    vista[j + 1]->obtenerFechaLimite()
-                ))
-                {
-                    Tarea* temporal = vista[j];
-
-                    vista[j] = vista[j + 1];
-
-                    vista[j + 1] = temporal;
-                }
-            }
-        }
+        editada->mandarAPapelera();
     }
 
-    return vista;
+    return editada;
+}
+
+bool ListaTareas::reemplazarTarea(unique_ptr<Tarea> nueva)
+{
+    if (!nueva)
+    {
+        return false;
+    }
+
+    int posicion = buscarPosicion(nueva->obtenerId());
+
+    if (posicion == -1)
+    {
+        return false;
+    }
+
+    tareas[posicion] = move(nueva);
+
+    return true;
+}
+
+bool ListaTareas::editarTarea(
+    int id,
+    const string& titulo,
+    const string& descripcion,
+    bool prioritaria,
+    const string& fechaLimite
+)
+{
+    unique_ptr<Tarea> editada = crearVersionEditada(
+        id,
+        titulo,
+        descripcion,
+        prioritaria,
+        fechaLimite
+    );
+
+    return reemplazarTarea(move(editada));
 }
 
 // CAMBIAR ESTADO
 bool ListaTareas::cambiarEstado(
     int id,
-    int nuevoEstado
+    Estado nuevoEstado
 )
 {
     Tarea* tarea = buscarTarea(id);
 
-    if (!tarea)
+    if (!tarea || tarea->estaEnPapelera())
     {
         return false;
     }
@@ -188,4 +221,221 @@ bool ListaTareas::cambiarEstado(
     tarea->modificarEstado(nuevoEstado);
 
     return true;
+}
+
+// PAPELERA
+bool ListaTareas::moverAPapelera(int id)
+{
+    Tarea* tarea = buscarTarea(id);
+
+    if (!tarea || tarea->estaEnPapelera())
+    {
+        return false;
+    }
+
+    tarea->mandarAPapelera();
+
+    return true;
+}
+
+bool ListaTareas::recuperar(int id)
+{
+    Tarea* tarea = buscarTarea(id);
+
+    if (!tarea || !tarea->estaEnPapelera())
+    {
+        return false;
+    }
+
+    tarea->sacarDePapelera();
+
+    return true;
+}
+
+// Los IDs de las demas tareas se conservan.
+bool ListaTareas::eliminarPermanente(int id)
+{
+    int posicion = buscarPosicion(id);
+
+    if (posicion == -1 || !tareas[posicion]->estaEnPapelera())
+    {
+        return false;
+    }
+
+    tareas.erase(tareas.begin() + posicion);
+
+    return true;
+}
+
+vector<Tarea*> ListaTareas::obtenerPapelera() const
+{
+    vector<Tarea*> papelera;
+
+    for (size_t i = 0; i < tareas.size(); i++)
+    {
+        if (tareas[i]->estaEnPapelera())
+        {
+            papelera.push_back(tareas[i].get());
+        }
+    }
+
+    return papelera;
+}
+
+// LISTADOS
+// Cada listado se ordena con std::sort usando la sobrecarga de <.
+vector<Tarea*> ListaTareas::obtenerTareas(
+    FiltroTareas filtro
+) const
+{
+    vector<Tarea*> vista;
+
+    for (size_t i = 0; i < tareas.size(); i++)
+    {
+        Tarea* tarea = tareas[i].get();
+
+        if (tarea->estaEnPapelera())
+        {
+            continue;
+        }
+
+        bool cumple = true;
+
+        if (filtro == FiltroTareas::CON_FECHA)
+        {
+            cumple = tarea->tieneFechaLimite();
+        }
+        else if (filtro == FiltroTareas::PRIORITARIAS)
+        {
+            cumple = tarea->esPrioritaria();
+        }
+        else if (filtro == FiltroTareas::PRIORITARIAS_CON_FECHA)
+        {
+            // Deben cumplir las dos condiciones.
+            cumple = tarea->tieneFechaLimite() && tarea->esPrioritaria();
+        }
+
+        if (cumple)
+        {
+            vista.push_back(tarea);
+        }
+    }
+
+    // Orden natural: por ID (sobrecarga de < en Tarea).
+    sort(
+        vista.begin(),
+        vista.end(),
+        [](const Tarea* a, const Tarea* b)
+        {
+            return *a < *b;
+        }
+    );
+
+    // Los listados con fecha se ordenan por fecha limite
+    // (sobrecarga de < en TareaConFecha). Aqui todas tienen fecha.
+    if (filtro == FiltroTareas::CON_FECHA ||
+        filtro == FiltroTareas::PRIORITARIAS_CON_FECHA)
+    {
+        stable_sort(
+            vista.begin(),
+            vista.end(),
+            [](const Tarea* a, const Tarea* b)
+            {
+                const TareaConFecha* fa = dynamic_cast<const TareaConFecha*>(a);
+                const TareaConFecha* fb = dynamic_cast<const TareaConFecha*>(b);
+
+                return *fa < *fb;
+            }
+        );
+    }
+
+    return vista;
+}
+
+// TAREAS POR ESTADO (una columna del tablero)
+vector<Tarea*> ListaTareas::obtenerPorEstado(Estado estado) const
+{
+    vector<Tarea*> vista = obtenerTareas(FiltroTareas::TODAS);
+    vector<Tarea*> resultado;
+
+    for (size_t i = 0; i < vista.size(); i++)
+    {
+        if (vista[i]->obtenerEstado() == estado)
+        {
+            resultado.push_back(vista[i]);
+        }
+    }
+
+    return resultado;
+}
+
+// CONTADORES
+int ListaTareas::cantidad() const
+{
+    int total = 0;
+
+    for (size_t i = 0; i < tareas.size(); i++)
+    {
+        if (!tareas[i]->estaEnPapelera())
+        {
+            total++;
+        }
+    }
+
+    return total;
+}
+
+int ListaTareas::cantidadPorEstado(Estado estado) const
+{
+    int total = 0;
+
+    for (size_t i = 0; i < tareas.size(); i++)
+    {
+        if (!tareas[i]->estaEnPapelera() &&
+            tareas[i]->obtenerEstado() == estado)
+        {
+            total++;
+        }
+    }
+
+    return total;
+}
+
+int ListaTareas::cantidadCompletadas() const
+{
+    return cantidadPorEstado(Estado::COMPLETADO);
+}
+
+// PROGRESO: completadas / total * 100.
+int ListaTareas::porcentajeProgreso() const
+{
+    int total = cantidad();
+
+    if (total == 0)
+    {
+        return 0;
+    }
+
+    // Se suma la mitad del total para redondear en lugar de truncar.
+    return (cantidadCompletadas() * 100 + total / 2) / total;
+}
+
+// RESUMEN: "X tareas · Y completadas"
+string ListaTareas::textoResumen() const
+{
+    int total = cantidad();
+    int completadas = cantidadCompletadas();
+
+    string textoTareas = (total == 1) ? " tarea" : " tareas";
+    string textoCompletadas = (completadas == 1) ? " completada" : " completadas";
+
+    return to_string(total) + textoTareas
+        + " · "
+        + to_string(completadas) + textoCompletadas;
+}
+
+void ListaTareas::limpiar()
+{
+    tareas.clear();
+    siguienteId = 1;
 }

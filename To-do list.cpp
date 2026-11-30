@@ -1,5 +1,6 @@
 #include <iostream>
 #include <exception>
+#include <memory>
 #include <dotenv.h>
 
 #ifdef _WIN32
@@ -7,16 +8,20 @@
 #include <windows.h>
 #endif
 
-#include "Lista de tareas/Listatareas.h"
 #include "Validaciones y Mensajes/Validaciones.h"
 #include "menu/menu.h"
+#include "menu/menusesion.h"
+#include "Gestor/GestorTareas.h"
 
 #include "BaseMySQL/config_mysql.h"
 #include "BaseMySQL/basedao.h"
 #include "BaseMySQL/TareaDAO/tareadao.h"
+#include "BaseMySQL/UsuarioDAO/usuariodao.h"
 
 using namespace std;
 
+// Programa principal CON base de datos.
+// (Para probar sin MySQL esta "menu/main_sin_bd.cpp".)
 int main()
 {
 #ifdef _WIN32
@@ -24,12 +29,9 @@ int main()
     SetConsoleCP(CP_UTF8);
 #endif
 
-    ListaTareas lista;
-    Menu menu(lista);
-
     try
     {
-        dotenv::init(); 
+        dotenv::init();
         Configuracion config = Configuracion::cargar();
         BaseDAO db;
 
@@ -46,9 +48,38 @@ int main()
         }
 
         TareaDAO tareaDAO(db);
+        UsuarioDAO usuarioDAO(db);
+        MenuSesion menuSesion(usuarioDAO);
 
-        // menu debe incluir tareadao tambien.
-        menu.ejecutar();
+        // Sin sesion iniciada no se entra al tablero.
+        // Al cerrar sesion se regresa a esta pantalla.
+        while (true)
+        {
+            unique_ptr<Usuario> usuario = menuSesion.ejecutar();
+
+            if (!usuario)
+            {
+                break;
+            }
+
+            // Cada usuario solo ve y modifica sus propias tareas.
+            GestorTareas gestor(&tareaDAO, usuario->obtenerId());
+
+            if (!gestor.cargar())
+            {
+                cout << "\nNo se pudieron cargar las tareas.\n";
+            }
+
+            Menu menu(gestor, usuario.get());
+
+            bool cerroSesion = menu.ejecutar();
+
+            if (!cerroSesion)
+            {
+                break;
+            }
+        }
+
         db.desconectar();
     }
     catch (const EntradaCerrada& e)

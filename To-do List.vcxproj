@@ -143,23 +143,40 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="BaseMySQL\basedao.cpp" />
+    <ClCompile Include="BaseMySQL\config_mysql.cpp" />
+    <ClCompile Include="BaseMySQL\TareaDAO\tareadao.cpp" />
+    <ClCompile Include="BaseMySQL\UsuarioDAO\usuariodao.cpp" />
     <ClCompile Include="Clases Tareas\Tarea.cpp" />
+    <ClCompile Include="Exportar\Exportador.cpp" />
     <ClCompile Include="fecha.cpp" />
+    <ClCompile Include="Gestor\GestorTareas.cpp" />
     <ClCompile Include="Lista de tareas\Listatareas.cpp" />
     <ClCompile Include="menu\Menu.cpp" />
-    <ClCompile Include="tarea_fecha_limite.cpp" />
-    <ClCompile Include="tarea_prioritaria.cpp" />
+    <ClCompile Include="menu\menusesion.cpp" />
+    <ClCompile Include="tarea_con_fecha.cpp" />
+    <ClCompile Include="tarea_sin_fecha.cpp" />
     <ClCompile Include="To-do list.cpp" />
+    <ClCompile Include="Usuarios\Usuario.cpp" />
     <ClCompile Include="Validaciones y Mensajes\mensajes.cpp" />
     <ClCompile Include="Validaciones y Mensajes\Validaciones.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="BaseMySQL\basedao.h" />
+    <ClInclude Include="BaseMySQL\config_mysql.h" />
+    <ClInclude Include="BaseMySQL\repositoriotareas.h" />
+    <ClInclude Include="BaseMySQL\TareaDAO\tareadao.h" />
+    <ClInclude Include="BaseMySQL\UsuarioDAO\usuariodao.h" />
     <ClInclude Include="Clases Tareas\Tarea.h" />
+    <ClInclude Include="Exportar\Exportador.h" />
     <ClInclude Include="fecha.h" />
+    <ClInclude Include="Gestor\GestorTareas.h" />
     <ClInclude Include="Lista de tareas\Listatareas.h" />
     <ClInclude Include="menu\menu.h" />
-    <ClInclude Include="tareafechalimite.h" />
-    <ClInclude Include="TareaPrioritaria.h" />
+    <ClInclude Include="menu\menusesion.h" />
+    <ClInclude Include="TareaConFecha.h" />
+    <ClInclude Include="TareaSinFecha.h" />
+    <ClInclude Include="Usuarios\Usuario.h" />
     <ClInclude Include="Validaciones y Mensajes\mensajes.h" />
     <ClInclude Include="Validaciones y Mensajes\Validaciones.h" />
   </ItemGroup>

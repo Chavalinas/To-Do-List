@@ -1,0 +1,25 @@
+<RCC>
+    <qresource prefix="/">
+        <file>fuentes/Outfit-Regular.ttf</file>
+        <file>fuentes/Outfit-Medium.ttf</file>
+        <file>fuentes/Outfit-SemiBold.ttf</file>
+        <file>fuentes/Outfit-Bold.ttf</file>
+        <file>iconos/usuario.svg</file>
+        <file>iconos/exportar.svg</file>
+        <file>iconos/exportar_blanco.svg</file>
+        <file>iconos/papelera.svg</file>
+        <file>iconos/mas.svg</file>
+        <file>iconos/palomita.svg</file>
+        <file>iconos/estrella.svg</file>
+        <file>iconos/estrella_contorno.svg</file>
+        <file>iconos/cerrar.svg</file>
+        <file>iconos/calendario.svg</file>
+        <file>iconos/papelera_roja.svg</file>
+        <file>iconos/papelera_tarjeta.svg</file>
+        <file>iconos/recuperar.svg</file>
+        <file>iconos/correo.svg</file>
+        <file>iconos/ojo.svg</file>
+        <file>iconos/ojo_tachado.svg</file>
+        <file>iconos/cerrar_sesion.svg</file>
+    </qresource>
+</RCC>

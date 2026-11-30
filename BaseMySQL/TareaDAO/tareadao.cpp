@@ -1,6 +1,6 @@
-#include "TareaDAO.h"
-#include "TareaPrioritaria.h"
-#include "tareafechalimite.h"
+#include "tareadao.h"
+#include "../../TareaSinFecha.h"
+#include "../../TareaConFecha.h"
 #include <iostream>
 #include <memory>
 #include <vector>
@@ -84,6 +84,25 @@ static bool ejecutarPreparada(
     return true;
 }
 
+// Prepara la fecha limite y la prioridad para guardarlas.
+// Sin fecha limite se manda vacio (se guarda como NULL).
+// La prioridad se guarda como "ALTA" (prioritaria) o "BAJA" (no prioritaria).
+static void datosPropios(
+    const Tarea& tarea,
+    string& fechaLimite,
+    string& prioridad)
+{
+    fechaLimite = "";
+
+    // Polimorfismo: cada clase hija responde si tiene fecha.
+    if (tarea.tieneFechaLimite())
+    {
+        fechaLimite = tarea.textoFechaLimite();
+    }
+
+    prioridad = tarea.esPrioritaria() ? "ALTA" : "BAJA";
+}
+
 // Reconstruye un objeto derivado a partir de una fila MySQL.
 static unique_ptr<Tarea> reconstruirTarea(MYSQL_ROW fila)
 {
@@ -99,44 +118,37 @@ static unique_ptr<Tarea> reconstruirTarea(MYSQL_ROW fila)
     string fechaLimite = fila[4] ? fila[4] : "";
     string prioridadTexto = fila[5] ? fila[5] : "BAJA";
     int estado = fila[6] ? atoi(fila[6]) : 0;
-    string tipo = fila[7] ? fila[7] : "";
 
-    Prioridad prioridad =
-        (prioridadTexto == "ALTA")
-        ? Prioridad::ALTA
-        : Prioridad::BAJA;
+    bool prioritaria = (prioridadTexto == "ALTA");
 
+    // La clase hija se decide por la fecha limite:
+    // con fecha -> TareaConFecha, sin fecha (NULL) -> TareaSinFecha.
+    // Los constructores validan los datos; si algo esta mal lanzan
+    // una excepcion que atrapa quien llama a esta funcion.
     unique_ptr<Tarea> tarea;
 
-    if (tipo == "Prioritaria")
+    if (fechaLimite.empty())
     {
-        tarea = make_unique<TareaPrioritaria>(
+        tarea = make_unique<TareaSinFecha>(
             titulo,
             descripcion,
-            prioridad,
-            fechaLimite,
-            fechaCreacion
-        );
-    }
-    else if (tipo == "Con fecha limite")
-    {
-        tarea = make_unique<TareaFechaLimite>(
-            titulo,
-            descripcion,
-            fechaLimite,
-            prioridad,
+            prioritaria,
             fechaCreacion
         );
     }
     else
     {
-        cerr << "Tipo de tarea desconocido: "
-             << tipo << endl;
-        return nullptr;
+        tarea = make_unique<TareaConFecha>(
+            titulo,
+            descripcion,
+            fechaLimite,
+            prioritaria,
+            fechaCreacion
+        );
     }
 
     tarea->asignarId(id);
-    tarea->modificarEstado(estado);
+    tarea->modificarEstado(estadoDesdeEntero(estado));
 
     return tarea;
 }
@@ -147,26 +159,27 @@ TareaDAO::TareaDAO(BaseDAO& conexion) : db(conexion)
 
 // ----------------- INSERTAR TAREA ----------------- //
 
-bool TareaDAO::insertar(
+int TareaDAO::insertar(
     const Tarea& tarea,
     int id_usuario)
 {
     MYSQL* conexion = db.obtenerConexion();
 
     if (conexion == nullptr)
-        return false;
+        return -1;
 
     if (mysql_query(conexion, "START TRANSACTION") != 0)
-        return false;
+        return -1;
 
     string titulo = tarea.obtenerTitulo();
     string descripcion = tarea.obtenerDescripcion();
     string fechaCreacion = tarea.obtenerFechaCreacion();
-    string fechaLimite = tarea.obtenerFechaLimite();
-    string prioridad = prioridadATexto(tarea.obtenerPrioridad());
+    string fechaLimite;
+    string prioridad;
+    datosPropios(tarea, fechaLimite, prioridad);
     string tipo = tarea.obtenerTipo();
 
-    int estado = tarea.obtenerEstado();
+    int estado = static_cast<int>(tarea.obtenerEstado());
 
     string consulta =
         "INSERT INTO tarea "
@@ -175,7 +188,7 @@ bool TareaDAO::insertar(
         "VALUES (?, ?, "
         "STR_TO_DATE(?, '%d/%m/%Y'), "
         "STR_TO_DATE(NULLIF(?, ''), '%d/%m/%Y'), "
-        "?, ?, ?)";
+        "NULLIF(?, ''), ?, ?)";
 
     MYSQL_BIND parametros[7]{};
 
@@ -192,7 +205,7 @@ bool TareaDAO::insertar(
     if (!ejecutarPreparada(conexion, consulta, parametros, 7))
     {
         mysql_query(conexion, "ROLLBACK");
-        return false;
+        return -1;
     }
 
     // Recuperar el ID generado por AUTO_INCREMENT.
@@ -213,18 +226,18 @@ bool TareaDAO::insertar(
             conexion, consultaRelacion, relacion, 2))
     {
         mysql_query(conexion, "ROLLBACK");
-        return false;
+        return -1;
     }
 
     if (mysql_query(conexion, "COMMIT") != 0)
     {
         mysql_query(conexion, "ROLLBACK");
-        return false;
+        return -1;
     }
 
     cout << "Tarea guardada correctamente." << endl;
 
-    return true;
+    return id_tarea;
 }
 
 // ----------------- BUSCAR TAREA CON ID ----------------- //
@@ -242,7 +255,7 @@ unique_ptr<Tarea> TareaDAO::buscar_conId(
         "SELECT t.id_tarea, t.nombre, t.descripcion, "
         "DATE_FORMAT(t.fecha_creacion, '%d/%m/%Y'), "
         "COALESCE(DATE_FORMAT(t.fecha_limite, '%d/%m/%Y'), ''), "
-        "t.prioridad, t.estado, t.tipo "
+        "t.prioridad, t.estado "
         "FROM tarea t "
         "INNER JOIN tarea_usuario tu "
         "ON t.id_tarea = tu.id_tarea "
@@ -283,28 +296,34 @@ unique_ptr<Tarea> TareaDAO::buscar_conId(
     return tarea;
 }
 
-// ----------------- OBTENER TODAS LAS TAREAS DEL USUARIO ----------------- //
+// ----------------- CONSULTAR TAREAS (TABLERO O PAPELERA) ----------------- //
 
-vector<unique_ptr<Tarea>> TareaDAO::obtenerTareas(
-    int id_usuario)
+// papelera = false -> tareas del tablero (fecha_eliminacion IS NULL)
+// papelera = true  -> tareas de la papelera (fecha_eliminacion IS NOT NULL)
+static vector<unique_ptr<Tarea>> consultarTareas(
+    MYSQL* conexion,
+    int id_usuario,
+    bool papelera)
 {
     vector<unique_ptr<Tarea>> tareas;
 
-    MYSQL* conexion = db.obtenerConexion();
-
     if (conexion == nullptr)
         return tareas;
+
+    string condicion = papelera
+        ? " AND t.fecha_eliminacion IS NOT NULL "
+        : " AND t.fecha_eliminacion IS NULL ";
 
     string consulta =
         "SELECT t.id_tarea, t.nombre, t.descripcion, "
         "DATE_FORMAT(t.fecha_creacion, '%d/%m/%Y'), "
         "COALESCE(DATE_FORMAT(t.fecha_limite, '%d/%m/%Y'), ''), "
-        "t.prioridad, t.estado, t.tipo "
+        "t.prioridad, t.estado "
         "FROM tarea t "
         "INNER JOIN tarea_usuario tu "
         "ON t.id_tarea = tu.id_tarea "
         "WHERE tu.id_usuario = " + to_string(id_usuario) +
-        " AND t.fecha_eliminacion IS NULL "
+        condicion +
         "ORDER BY t.id_tarea";
 
     if (mysql_query(conexion, consulta.c_str()) != 0)
@@ -343,6 +362,68 @@ vector<unique_ptr<Tarea>> TareaDAO::obtenerTareas(
     return tareas;
 }
 
+// ----------------- OBTENER TODAS LAS TAREAS DEL USUARIO ----------------- //
+
+vector<unique_ptr<Tarea>> TareaDAO::obtenerTareas(
+    int id_usuario)
+{
+    return consultarTareas(db.obtenerConexion(), id_usuario, false);
+}
+
+// ----------------- OBTENER LAS TAREAS DE LA PAPELERA ----------------- //
+
+vector<unique_ptr<Tarea>> TareaDAO::obtenerPapelera(
+    int id_usuario)
+{
+    return consultarTareas(db.obtenerConexion(), id_usuario, true);
+}
+
+// ----------------- PAPELERA: MOVER Y RECUPERAR ----------------- //
+
+// enPapelera = true  -> fecha_eliminacion = NOW()
+// enPapelera = false -> fecha_eliminacion = NULL
+// El estado no se toca, asi al recuperarla vuelve a su columna.
+static bool marcarPapelera(
+    MYSQL* conexion,
+    int id_tarea,
+    int id_usuario,
+    bool enPapelera)
+{
+    if (conexion == nullptr)
+        return false;
+
+    string valor = enPapelera ? "NOW()" : "NULL";
+
+    string consulta =
+        "UPDATE tarea t "
+        "INNER JOIN tarea_usuario tu "
+        "ON t.id_tarea = tu.id_tarea "
+        "SET t.fecha_eliminacion = " + valor + " "
+        "WHERE t.id_tarea = ? "
+        "AND tu.id_usuario = ?";
+
+    MYSQL_BIND parametros[2]{};
+
+    vincularEntero(parametros[0], id_tarea);
+    vincularEntero(parametros[1], id_usuario);
+
+    return ejecutarPreparada(conexion, consulta, parametros, 2);
+}
+
+bool TareaDAO::moverAPapelera(
+    int id_tarea,
+    int id_usuario)
+{
+    return marcarPapelera(db.obtenerConexion(), id_tarea, id_usuario, true);
+}
+
+bool TareaDAO::recuperar(
+    int id_tarea,
+    int id_usuario)
+{
+    return marcarPapelera(db.obtenerConexion(), id_tarea, id_usuario, false);
+}
+
 // ----------------- ACTUALIZAR TAREA ----------------- //
 
 bool TareaDAO::actualizarTarea(
@@ -356,11 +437,12 @@ bool TareaDAO::actualizarTarea(
 
     string titulo = tarea.obtenerTitulo();
     string descripcion = tarea.obtenerDescripcion();
-    string fechaLimite = tarea.obtenerFechaLimite();
-    string prioridad = prioridadATexto(tarea.obtenerPrioridad());
+    string fechaLimite;
+    string prioridad;
+    datosPropios(tarea, fechaLimite, prioridad);
     string tipo = tarea.obtenerTipo();
 
-    int estado = tarea.obtenerEstado();
+    int estado = static_cast<int>(tarea.obtenerEstado());
     int id = tarea.obtenerId();
     int usuario = id_usuario;
 
@@ -371,7 +453,7 @@ bool TareaDAO::actualizarTarea(
         "SET t.nombre = ?, "
         "t.descripcion = ?, "
         "t.fecha_limite = STR_TO_DATE(NULLIF(?, ''), '%d/%m/%Y'), "
-        "t.prioridad = ?, "
+        "t.prioridad = NULLIF(?, ''), "
         "t.estado = ?, "
         "t.tipo = ? "
         "WHERE t.id_tarea = ? "

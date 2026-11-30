@@ -27,18 +27,24 @@ bool BaseDAO::conectar(const string& host,
 
     if (conexion == nullptr)
     {
-        cerr << "\nERROR: Fallo en la inicialización de MySQL.\n";
+        error = "Fallo en la inicialización de MySQL.";
+        cerr << "\nERROR: " << error << "\n";
         return false;
     }
+
+    // utf8mb4: para que los acentos y la ñ se guarden y lean bien.
+    mysql_options(conexion, MYSQL_SET_CHARSET_NAME, "utf8mb4");
 
     if (mysql_real_connect(conexion, host.c_str(), usuario.c_str(),
     passw.c_str(), db.c_str(), puerto, nullptr, 0) == nullptr)
     {
-        cout << "\nFallo de conexión: " << mysql_error(conexion) << endl;
+        error = mysql_error(conexion);
+        cout << "\nFallo de conexión: " << error << endl;
         return false;
     }
 
     conectado = true;
+    error.clear();
     cout << "--> Conexión exitosa a MySQL.\n";
     return true;
 }
@@ -64,9 +70,27 @@ bool BaseDAO::conf_conexion()
     }
     catch(const exception& e)
     {
-        cerr << e.what() << '\n';
+        error = e.what();
+        cerr << error << '\n';
         return false;
     }
+}
+
+bool BaseDAO::asegurarConexion()
+{
+    if (conectado && conexion != nullptr && mysql_ping(conexion) == 0)
+    {
+        return true;
+    }
+
+    desconectar();
+
+    return conf_conexion();
+}
+
+string BaseDAO::ultimoError() const
+{
+    return error;
 }
 
 MYSQL* BaseDAO::obtenerConexion() const

@@ -10,7 +10,7 @@ using namespace std;
 // VALIDACIONES GENERALES =========================
 
 // Quita espacios al inicio y al final.
-static string recortar(const string& s)
+string recortarEspacios(const string& s)
 {
     size_t ini = s.find_first_not_of(" \t\r\n");
 
@@ -36,7 +36,28 @@ static string leerLinea(const string& mensaje)
         throw EntradaCerrada();
     }
 
-    return recortar(linea);
+    return recortarEspacios(linea);
+}
+
+// Lee una linea tal cual, sin quitar espacios (para contrasenas).
+string leerContrasena(const string& mensaje)
+{
+    cout << mensaje;
+
+    string linea;
+
+    if (!getline(cin, linea))
+    {
+        throw EntradaCerrada();
+    }
+
+    // Quita el \r que deja Windows al final de la linea.
+    if (!linea.empty() && linea.back() == '\r')
+    {
+        linea.pop_back();
+    }
+
+    return linea;
 }
 
 // Lee un numero entero.
@@ -112,7 +133,7 @@ string leerTextoNoVacio(
         );
     }
 
-    if (texto.size() > maxLargo)
+    if (contarCaracteres(texto) > maxLargo)
     {
         throw out_of_range(
             "\nExcede el numero maximo de caracteres.\n"
@@ -130,7 +151,7 @@ string leerTextoOpcional(
 {
     string texto = leerLinea(mensaje);
 
-    if (texto.size() > maxLargo)
+    if (contarCaracteres(texto) > maxLargo)
     {
         throw out_of_range(
             "\nExcede el numero maximo de caracteres.\n"
@@ -260,8 +281,7 @@ static bool descomponerFecha(
 }
 
 bool validarFechaLimite(
-    const string& nuevaFecha,
-    const string& fechaCreacion
+    const string& nuevaFecha
 )
 {
     // Enter significa que no hay fecha limite
@@ -279,26 +299,118 @@ bool validarFechaLimite(
         return false;
     }
 
-    int diaCreacion;
-    int mesCreacion;
-    int anioCreacion;
+    // Se permiten fechas atrasadas.
+    return true;
+}
 
-    if (!descomponerFecha(
-        fechaCreacion,
-        diaCreacion,
-        mesCreacion,
-        anioCreacion
-    ))
+// VALIDACIONES DE TAREAS =========================
+
+// Cuenta caracteres reales en texto UTF-8.
+// Una letra con acento ocupa 2 bytes, pero cuenta como 1 caracter.
+size_t contarCaracteres(const string& texto)
+{
+    size_t cantidad = 0;
+
+    for (unsigned char c : texto)
+    {
+        // Los bytes 10xxxxxx son continuacion de un caracter anterior.
+        if ((c & 0xC0) != 0x80)
+        {
+            cantidad++;
+        }
+    }
+
+    return cantidad;
+}
+
+// El titulo no puede estar vacio ni tener solo espacios.
+// Lanza invalid_argument con el mensaje que se muestra al usuario.
+void validarTitulo(const string& titulo)
+{
+    string limpio = recortarEspacios(titulo);
+
+    if (limpio.empty())
+    {
+        throw invalid_argument("La tarea necesita un titulo");
+    }
+
+    if (contarCaracteres(limpio) > MAX_TITULO)
+    {
+        throw invalid_argument(
+            "El titulo puede tener maximo "
+            + to_string(MAX_TITULO)
+            + " caracteres"
+        );
+    }
+}
+
+// La descripcion es opcional, pero tiene un maximo.
+void validarDescripcion(const string& descripcion)
+{
+    if (contarCaracteres(descripcion) > MAX_DESCRIPCION)
+    {
+        throw invalid_argument(
+            "La descripcion puede tener maximo "
+            + to_string(MAX_DESCRIPCION)
+            + " caracteres"
+        );
+    }
+}
+
+// VALIDACIONES DE USUARIOS =========================
+
+// El nombre no puede estar vacio ni tener solo espacios.
+bool validarNombreUsuario(const string& nombre)
+{
+    return !recortarEspacios(nombre).empty();
+}
+
+// Formato basico: algo@algo.algo, sin espacios y con un solo @.
+bool validarCorreo(const string& correo)
+{
+    string limpio = recortarEspacios(correo);
+
+    if (limpio.empty())
     {
         return false;
     }
 
-    int limite = anio * 10000 + mes * 100 + dia;
+    if (limpio.find(' ') != string::npos)
+    {
+        return false;
+    }
 
-    int creacion =
-        anioCreacion * 10000
-        + mesCreacion * 100
-        + diaCreacion;
+    size_t arroba = limpio.find('@');
 
-    return limite >= creacion;
+    // Debe haber un solo @ y algo antes de el.
+    if (arroba == string::npos || arroba == 0)
+    {
+        return false;
+    }
+
+    if (limpio.find('@', arroba + 1) != string::npos)
+    {
+        return false;
+    }
+
+    // Despues del @ debe haber un punto con texto a los dos lados.
+    size_t punto = limpio.find('.', arroba + 1);
+
+    if (punto == string::npos)
+    {
+        return false;
+    }
+
+    if (punto == arroba + 1 || punto == limpio.size() - 1)
+    {
+        return false;
+    }
+
+    return true;
+}
+
+// Al menos 8 caracteres. Los espacios cuentan y no se quitan.
+bool validarContrasena(const string& contrasena)
+{
+    return contarCaracteres(contrasena) >= MIN_CONTRASENA;
 }
