@@ -11,56 +11,58 @@ set(CMAKE_AUTORCC ON)
 
 qt_add_executable(interfaz
     WIN32 MACOSX_BUNDLE
-    main.cpp
-    pantallasesion.h
-    pantallasesion.cpp
-    pantallasesion.ui
-    pantallaregistro.h
-    pantallaregistro.cpp
-    pantallaregistro.ui
-    ventanaprincipal.h
-    ventanaprincipal.cpp
-    ventanaprincipal.ui
-    paneltarea.h
-    paneltarea.cpp
-    paneltarea.ui
-    panelpapelera.h
-    panelpapelera.cpp
-    panelpapelera.ui
-    panelcuenta.h
-    panelcuenta.cpp
-    panelcuenta.ui
-    panelexportar.h
-    panelexportar.cpp
-    panelexportar.ui
-    tarjetatarea.h
-    tarjetatarea.cpp
-    etiquetarecortada.h
-    etiquetarecortada.cpp
+    "principal/main.cpp"
+    "inicio de sesion/pantallasesion.h"
+    "inicio de sesion/pantallasesion.cpp"
+    "inicio de sesion/pantallasesion.ui"
+    "inicio de sesion/pantallaregistro.h"
+    "inicio de sesion/pantallaregistro.cpp"
+    "inicio de sesion/pantallaregistro.ui"
+    "principal/ventanaprincipal.h"
+    "principal/ventanaprincipal.cpp"
+    "principal/ventanaprincipal.ui"
+    "añadir tarea/paneltarea.h"
+    "añadir tarea/paneltarea.cpp"
+    "añadir tarea/paneltarea.ui"
+    "extras/panelpapelera.h"
+    "extras/panelpapelera.cpp"
+    "extras/panelpapelera.ui"
+    "extras/panelcuenta.h"
+    "extras/panelcuenta.cpp"
+    "extras/panelcuenta.ui"
+    "extras/panelexportar.h"
+    "extras/panelexportar.cpp"
+    "extras/panelexportar.ui"
+    "principal/tarjetatarea.h"
+    "principal/tarjetatarea.cpp"
+    "principal/etiquetarecortada.h"
+    "principal/etiquetarecortada.cpp"
     recursos.qrc
 
     # Logica del To-Do List (la misma que usa la consola)
-    "../Clases Tareas/Tarea.cpp"
-    ../tarea_sin_fecha.cpp
-    ../tarea_con_fecha.cpp
-    ../fecha.cpp
-    "../Lista de tareas/Listatareas.cpp"
-    ../Gestor/GestorTareas.cpp
-    ../Usuarios/Usuario.cpp
-    ../Exportar/Exportador.cpp
+    "../codigo/Clases Tareas/Tarea.cpp"
+    "../codigo/Clases Tareas/tarea_sin_fecha.cpp"
+    "../codigo/Clases Tareas/tarea_con_fecha.cpp"
+    "../codigo/Clases Tareas/fecha.cpp"
+    "../codigo/Lista de tareas/Listatareas.cpp"
+    ../codigo/Gestor/GestorTareas.cpp
+    ../codigo/Usuarios/Usuario.cpp
+    ../codigo/Exportar/Exportador.cpp
 
     # Base de datos (MariaDB / MySQL)
-    ../BaseMySQL/basedao.cpp
-    ../BaseMySQL/config_mysql.cpp
-    ../BaseMySQL/TareaDAO/tareadao.cpp
-    ../BaseMySQL/UsuarioDAO/usuariodao.cpp
-    "../Validaciones y Mensajes/Validaciones.cpp"
-    "../Validaciones y Mensajes/mensajes.cpp"
+    "../Base de datos/basedao.cpp"
+    "../Base de datos/config_mysql.cpp"
+    "../Base de datos/TareaDAO/tareadao.cpp"
+    "../Base de datos/UsuarioDAO/usuariodao.cpp"
+    "../codigo/Validaciones y Mensajes/Validaciones.cpp"
+    "../codigo/Validaciones y Mensajes/mensajes.cpp"
 )
 
 # Para poder incluir "Gestor/GestorTareas.h", "Clases Tareas/Tarea.h", etc.
 # "." para los widgets propios que usan los .ui (por ejemplo, EtiquetaRecortada).
-target_include_directories(interfaz PRIVATE .. . ../include/laserpants/dotenv)
+target_include_directories(interfaz PRIVATE ../codigo .. .
+    "inicio de sesion" principal "añadir tarea" extras
+    ../include/laserpants/dotenv)
 
 # ---------- Libreria de MariaDB / MySQL (mysql.h) ----------
 # Linux: viene en el paquete "mariadb-libs" (Arch) o "libmariadb-dev" (Ubuntu).

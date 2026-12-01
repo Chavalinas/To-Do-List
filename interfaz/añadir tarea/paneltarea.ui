@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>PanelTarea</class>
+ <widget class="QWidget" name="PanelTarea">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>589</width><height>940</height></rect></property>
+  <property name="windowTitle"><string>Añadir tarea</string></property>
+  <property name="styleSheet"><string>/* =========================================================
+   ESTILO DEL PANEL "AÑADIR TAREA"
+   Para editarlo en Design: clic derecho en el panel -&gt; Cambiar hoja de estilo
+   ========================================================= */
+
+QWidget {
+    font-family: "Outfit";
+    color: #33140D;
+}
+
+/* ---------- Fondo del panel ---------- */
+QWidget#PanelTarea {
+    background: #FDF4EC;
+    border-left: 1px solid #E6D3C5;
+}
+
+/* ---------- Titulo y boton cerrar ---------- */
+#tituloPanel {
+    font-size: 55px;
+    font-weight: 700;
+    color: #2A0E08;
+}
+
+#botonCerrar {
+    border: none;
+    background: transparent;
+    border-radius: 22px;
+}
+
+#botonCerrar:hover {
+    background: rgba(201, 139, 92, 0.14);
+}
+
+/* ---------- Etiquetas de los campos ---------- */
+QLabel[clase="etiqueta"] {
+    font-size: 29px;
+    font-weight: 600;
+}
+
+/* ---------- Campos de texto ---------- */
+QLineEdit, QPlainTextEdit {
+    font-size: 26px;
+    color: #33140D;
+    background: #FFFAF6;
+    border: 2px solid #DCC6B7;
+    border-radius: 12px;
+    selection-background-color: #E9C9AE;
+    selection-color: #33140D;
+}
+
+QLineEdit {
+    padding: 0 22px;
+}
+
+#campoTitulo {
+    font-size: 24px;
+}
+
+QPlainTextEdit {
+    padding: 14px 18px;
+}
+
+QLineEdit:focus, QPlainTextEdit:focus {
+    border: 2px solid #CF9C76;
+}
+
+/* Campo con error: borde rojo */
+QLineEdit[error="true"] {
+    border: 2px solid #C8414F;
+}
+
+/* Campo de fecha (gris mientras "Fecha limite" no este marcada) */
+#campoFecha {
+    font-size: 25px;
+    padding: 0 18px;
+    background: #FFFAF6;
+    border: 2px solid #DCC6B7;
+    border-radius: 10px;
+}
+
+#botonCalendario {
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+}
+
+#botonCalendario:hover {
+    background: rgba(201, 139, 92, 0.14);
+}
+
+#campoFecha:disabled {
+    background: #EFE3DA;
+    border: 2px solid #EFE3DA;
+    color: #8C7468;
+}
+
+/* ---------- Casillas (Fecha limite y Prioritaria) ---------- */
+QCheckBox {
+    font-size: 28px;
+    font-weight: 600;
+    spacing: 24px;
+}
+
+QCheckBox::indicator {
+    width: 32px;
+    height: 32px;
+    border: 2px solid #A88A77;
+    border-radius: 7px;
+    background: #FFFAF6;
+}
+
+QCheckBox::indicator:hover {
+    border-color: #C98B5C;
+}
+
+QCheckBox::indicator:checked {
+    background: #959C74;
+    border-color: #959C74;
+    image: url(:/iconos/palomita.svg);
+}
+
+/* ---------- Mensajes ---------- */
+QLabel[clase="error"] {
+    font-size: 21px;
+    color: #C8414F;
+}
+
+#notaPendiente {
+    font-size: 25px;
+    color: #6B5248;
+}
+
+/* ---------- Botones de abajo ---------- */
+#botonCancelar {
+    font-size: 30px;
+    font-weight: 500;
+    color: #2A0E08;
+    background: #FFF8F2;
+    border: 2px solid #B8977F;
+    border-radius: 12px;
+}
+
+#botonCancelar:hover {
+    background: #FFFBF7;
+    border-color: #C98B5C;
+}
+
+#botonGuardar {
+    font-size: 30px;
+    font-weight: 600;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #CC8F5B, stop:1 #C1814B);
+}
+
+#botonGuardar:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #D69B68, stop:1 #C98953);
+}
+
+#botonGuardar:disabled {
+    background: #DDB999;
+}
+
+/* ---------- Calendario (al presionar el icono de la fecha) ---------- */
+QCalendarWidget QWidget {
+    font-size: 18px;
+}
+
+QCalendarWidget QToolButton {
+    color: #33140D;
+    background: transparent;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 6px;
+}
+
+QCalendarWidget QWidget#qt_calendar_navigationbar {
+    background: #F4E7DD;
+}
+
+QCalendarWidget QAbstractItemView {
+    background: #FFFAF6;
+    selection-background-color: #CA9264;
+    selection-color: #FFFFFF;
+}
+
+QCalendarWidget {
+    border: 2px solid #C98B5C;
+}
+
+/* Lista de meses (al presionar el nombre del mes) */
+QCalendarWidget QMenu {
+    background: #FFFFFF;
+    color: #33140D;
+    border: 2px solid #C98B5C;
+    padding: 4px;
+}
+
+QCalendarWidget QMenu::item {
+    padding: 6px 28px;
+    border-radius: 6px;
+}
+
+QCalendarWidget QMenu::item:selected {
+    background: #CA9264;
+    color: #FFFFFF;
+}
+
+/* Campo del año (al presionar el numero del año) */
+QCalendarWidget QSpinBox {
+    background: #FFFFFF;
+    color: #33140D;
+    border: 2px solid #C98B5C;
+    border-radius: 6px;
+    selection-background-color: #CA9264;
+    selection-color: #FFFFFF;
+}
+
+/* ---------- Pregunta "Descartar los cambios?" ---------- */
+QMessageBox {
+    background: #FDF4EC;
+}
+
+QMessageBox QLabel {
+    font-size: 22px;
+}
+
+QMessageBox QPushButton {
+    font-size: 20px;
+    min-width: 90px;
+    min-height: 38px;
+    border: 2px solid #CDB09B;
+    border-radius: 10px;
+    background: #FFF8F2;
+}
+
+QMessageBox QPushButton:hover {
+    border-color: #C98B5C;
+}
+</string></property>
+  <layout class="QVBoxLayout" name="layoutPanel"><property name="spacing"><number>0</number></property><property name="leftMargin"><number>33</number></property><property name="topMargin"><number>18</number></property><property name="rightMargin"><number>26</number></property><property name="bottomMargin"><number>52</number></property>
+   <item><layout class="QHBoxLayout" name="filaTitulo"><property name="spacing"><number>0</number></property>
+    <item><widget class="QLabel" name="tituloPanel"><property name="text"><string>Añadir tarea</string></property></widget></item>
+    <item><spacer name="estirarTitulo"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+    <item><widget class="QPushButton" name="botonCerrar"><property name="minimumSize"><size><width>44</width><height>44</height></size></property><property name="maximumSize"><size><width>44</width><height>44</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Cerrar</string></property><property name="icon"><iconset resource="recursos.qrc"><normaloff>:/iconos/cerrar.svg</normaloff>:/iconos/cerrar.svg</iconset></property><property name="iconSize"><size><width>32</width><height>32</height></size></property></widget></item>
+   </layout></item>
+   <item><spacer name="espacioEtiquetaTitulo"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>28</height></size></property></spacer></item>
+   <item><widget class="QLabel" name="etiquetaTitulo"><property name="text"><string>Título *</string></property><property name="clase" stdset="0"><string>etiqueta</string></property></widget></item>
+   <item><spacer name="espacioCampoTitulo"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>8</height></size></property></spacer></item>
+   <item><widget class="QLineEdit" name="campoTitulo"><property name="minimumSize"><size><width>0</width><height>66</height></size></property><property name="maximumSize"><size><width>16777215</width><height>66</height></size></property><property name="maxLength"><number>100</number></property><property name="placeholderText"><string>Escribe el título de la tarea</string></property></widget></item>
+   <item><widget class="QLabel" name="errorTitulo"><property name="text"><string>La tarea necesita un título</string></property><property name="clase" stdset="0"><string>error</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><spacer name="espacioDescripcion"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>28</height></size></property></spacer></item>
+   <item><widget class="QLabel" name="etiquetaDescripcion"><property name="text"><string>Descripción</string></property><property name="clase" stdset="0"><string>etiqueta</string></property></widget></item>
+   <item><spacer name="espacioCampoDescripcion"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
+   <item><widget class="QPlainTextEdit" name="campoDescripcion"><property name="minimumSize"><size><width>0</width><height>164</height></size></property><property name="maximumSize"><size><width>16777215</width><height>164</height></size></property><property name="placeholderText"><string>Añade los detalles</string></property><property name="tabChangesFocus"><bool>true</bool></property></widget></item>
+   <item><spacer name="espacioFecha"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>36</height></size></property></spacer></item>
+   <item><widget class="QCheckBox" name="casillaFecha"><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="text"><string>Fecha límite</string></property></widget></item>
+   <item><spacer name="espacioCampoFecha"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item>
+   <item><layout class="QHBoxLayout" name="filaCampoFecha"><property name="spacing"><number>0</number></property>
+    <item><spacer name="sangriaFecha"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>53</width><height>20</height></size></property></spacer></item>
+    <item><widget class="QLineEdit" name="campoFecha"><property name="enabled"><bool>false</bool></property><property name="minimumSize"><size><width>0</width><height>57</height></size></property><property name="maximumSize"><size><width>16777215</width><height>57</height></size></property><property name="maxLength"><number>10</number></property><property name="placeholderText"><string>dd/mm/aaaa</string></property></widget></item>
+   </layout></item>
+   <item><layout class="QHBoxLayout" name="fila_errorFecha"><property name="spacing"><number>0</number></property><item><spacer name="sangria_errorFecha"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>53</width><height>0</height></size></property></spacer></item><item><widget class="QLabel" name="errorFecha"><property name="text"><string>Escribe una fecha válida (dd/mm/aaaa)</string></property><property name="clase" stdset="0"><string>error</string></property><property name="wordWrap"><bool>true</bool></property></widget></item></layout></item>
+   <item><spacer name="espacioPrioritaria"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>36</height></size></property></spacer></item>
+   <item><widget class="QCheckBox" name="casillaPrioritaria"><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="text"><string>  Prioritaria</string></property><property name="icon"><iconset resource="recursos.qrc"><normaloff>:/iconos/estrella_contorno.svg</normaloff>:/iconos/estrella_contorno.svg</iconset></property><property name="iconSize"><size><width>36</width><height>36</height></size></property></widget></item>
+   <item><spacer name="espacioNota"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>34</height></size></property></spacer></item>
+   <item><widget class="QLabel" name="notaPendiente"><property name="text"><string>Se creará como pendiente</string></property></widget></item>
+   <item><spacer name="estirarPanel"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item>
+   <item><widget class="QLabel" name="errorGuardar"><property name="text"><string>No se pudieron guardar los cambios. Inténtalo de nuevo</string></property><property name="clase" stdset="0"><string>error</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><spacer name="espacioBotones"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>12</height></size></property></spacer></item>
+   <item><layout class="QHBoxLayout" name="filaBotones"><property name="spacing"><number>21</number></property>
+    <item><widget class="QPushButton" name="botonCancelar"><property name="minimumSize"><size><width>256</width><height>70</height></size></property><property name="maximumSize"><size><width>256</width><height>70</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="text"><string>Cancelar</string></property></widget></item>
+    <item><widget class="QPushButton" name="botonGuardar"><property name="minimumSize"><size><width>0</width><height>70</height></size></property><property name="maximumSize"><size><width>16777215</width><height>70</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="text"><string>Guardar</string></property></widget></item>
+   </layout></item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>campoTitulo</tabstop>
+  <tabstop>campoDescripcion</tabstop>
+  <tabstop>casillaFecha</tabstop>
+  <tabstop>campoFecha</tabstop>
+  <tabstop>casillaPrioritaria</tabstop>
+  <tabstop>botonCancelar</tabstop>
+  <tabstop>botonGuardar</tabstop>
+ </tabstops>
+ <resources><include location="recursos.qrc"/></resources>
+ <connections/>
+</ui>
