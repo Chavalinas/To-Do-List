@@ -6,11 +6,13 @@
 
 using namespace std;
 
+// Constructor 
 GestorTareas::GestorTareas(
     RepositorioTareas* repositorio,
     int idUsuario
 )
 {
+    
     this->repositorio = repositorio;
     this->idUsuario = idUsuario;
 }

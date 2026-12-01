@@ -38,12 +38,12 @@ Fecha Fecha::hoy()
     );
 }
 
-// Acepta dia y mes de uno o dos digitos,
-// y exige un anio de cuatro digitos.
-Fecha Fecha::desdeTexto(const string& texto)
+// Validaciones y formato (mm/dd/aaaa))
+Fecha Fecha::desdeTexto(const string& texto) 
 {
     size_t primeraBarra = texto.find('/');
 
+    // si no hay una barra lanza error
     if (primeraBarra == string::npos)
     {
         throw invalid_argument("Error: la fecha debe tener el formato dd/mm/aaaa.");
@@ -51,11 +51,13 @@ Fecha Fecha::desdeTexto(const string& texto)
 
     size_t segundaBarra = texto.find('/', primeraBarra + 1);
 
+    // si hay una barra pero no hay una segunda barra lanza error
     if (segundaBarra == string::npos)
     {
         throw invalid_argument("Error: la fecha debe tener el formato dd/mm/aaaa.");
     }
 
+    // si existen mas de 2 barras lanza error
     if (texto.find('/', segundaBarra + 1) != string::npos)
     {
         throw invalid_argument("Error: la fecha debe tener el formato dd/mm/aaaa.");
@@ -64,6 +66,11 @@ Fecha Fecha::desdeTexto(const string& texto)
     string textoDia = texto.substr(0, primeraBarra);
     string textoMes = texto.substr(primeraBarra + 1, segundaBarra - primeraBarra - 1);
     string textoAnio = texto.substr(segundaBarra + 1);
+
+    /* REVISION DE LA FECHA 
+    - Día: no vacío y de 1 o 2 dígitos. "2" ✅, "02" ✅, "" ❌ (como en "/03/2027"), "123" ❌.
+    - Mes: igual.
+    - Año: exactamente 4 dígitos. "2027" ✅, "27" ❌.*/
 
     if (
         textoDia.empty() || textoDia.size() > 2 ||
@@ -74,7 +81,7 @@ Fecha Fecha::desdeTexto(const string& texto)
         throw invalid_argument("Error: la fecha debe tener el formato dd/mm/aaaa.");
     }
 
-    // Rechaza letras, signos y espacios interiores
+    // revisa que todo sea numero
     for (size_t i = 0; i < texto.size(); i++)
     {
         if (i == primeraBarra || i == segundaBarra)
@@ -87,23 +94,26 @@ Fecha Fecha::desdeTexto(const string& texto)
             throw invalid_argument("Error: la fecha solo puede tener numeros y '/'.");
         }
     }
-
-    // El constructor revisa que la fecha exista
+    // fecha valida
     return Fecha(stoi(textoDia), stoi(textoMes), stoi(textoAnio));
 }
 
+// caso en años bisiestos 
 bool Fecha::esBisiesto(int anio)
 {
+    // regla del año bisiesto (divisible entre 4, pero no entre 100, a menos que sea divisible entre 400)
     return (anio % 400 == 0) || (anio % 4 == 0 && anio % 100 != 0);
 }
 
 bool Fecha::esValida(int dia, int mes, int anio)
-{
+{   
+    // rango de años y meses
     if (anio < 1 || anio > 9999 || mes < 1 || mes > 12)
     {
         return false;
     }
 
+    // reacomodo de el numero de dias por mes
     int diasPorMes[] = {
         31, 28, 31, 30, 31, 30,
         31, 31, 30, 31, 30, 31
@@ -113,7 +123,6 @@ bool Fecha::esValida(int dia, int mes, int anio)
     {
         diasPorMes[1] = 29;
     }
-
     return dia >= 1 && dia <= diasPorMes[mes - 1];
 }
 
@@ -132,8 +141,7 @@ int Fecha::obtenerAnio() const
     return anio;
 }
 
-// Sobrecarga de operador 
-// Compara primero el anio, luego el mes y al final el dia
+// Sobrecarga de operador (Compara primero el año, luego el mes y al final el dia)
 bool Fecha::operator<(const Fecha& otra) const
 {
     if (anio != otra.anio)

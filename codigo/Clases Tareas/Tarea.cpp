@@ -8,6 +8,7 @@
 
 using namespace std;
 
+// Cambia los numeros a estados
 Estado estadoDesdeEntero(int valor)
 {
     if (valor == 0)
@@ -28,12 +29,13 @@ Estado estadoDesdeEntero(int valor)
     throw invalid_argument("Estado invalido.");
 }
 
-// Funcion para obtener la fecha actual automaticamente.
+// fecha actual
 string Tarea::fechaActual()
 {
     return Fecha::hoy().aTexto();
 }
 
+// contenido de una tarea (constructor, datos que llegan de la tarea de un usuario)
 Tarea::Tarea(
     const string& titulo,
     const string& descripcion,
@@ -43,6 +45,7 @@ Tarea::Tarea(
 {
 }
 
+// constructor (los datos que se guardan de la tarea de un usuario)
 Tarea::Tarea(
     const string& titulo,
     const string& descripcion,
@@ -50,21 +53,16 @@ Tarea::Tarea(
     const string& fechaCreacion
 )
 {
-    // Lanzan invalid_argument si el titulo o la descripcion no son validos.
     validarTitulo(titulo);
     validarDescripcion(descripcion);
 
-    // El titulo se guarda sin espacios al inicio ni al final.
+    // atributos ()
     this->titulo = recortarEspacios(titulo);
     this->descripcion = descripcion;
     this->prioritaria = prioritaria;
     this->fechaCreacion = fechaCreacion;
-
-    // Toda tarea nueva empieza como pendiente y fuera de la papelera.
     this->estado = Estado::PENDIENTE;
     this->enPapelera = false;
-
-    // El ID lo asigna ListaTareas (o la base de datos).
     this->id = 0;
 }
 
@@ -105,8 +103,6 @@ bool Tarea::estaEnPapelera() const
 }
 
 // Modificadores
-// Si el nuevo titulo no es valido, lanza invalid_argument
-// y se conserva el titulo anterior.
 void Tarea::modificarTitulo(const string& nuevoTitulo)
 {
     validarTitulo(nuevoTitulo);
@@ -131,7 +127,6 @@ void Tarea::modificarPrioridad(bool nuevaPrioridad)
     prioritaria = nuevaPrioridad;
 }
 
-// El ID se asigna una sola vez.
 void Tarea::asignarId(int nuevoId)
 {
     if (id == 0)
@@ -157,14 +152,13 @@ bool Tarea::operator<(const Tarea& otra) const
     return id < otra.id;
 }
 
+// funcion INTERFAZ
 bool Tarea::seVeVencida() const
 {
     return estaVencida() && estado != Estado::COMPLETADO;
 }
 
-// Muestra los datos de cualquier tarea.
-// textoFechaLimite() y obtenerTipo() son virtuales:
-// cada hija entrega su propia version.
+// UNA TAREA
 void Tarea::mostrar() const
 {
     string textoDescripcion = descripcion;

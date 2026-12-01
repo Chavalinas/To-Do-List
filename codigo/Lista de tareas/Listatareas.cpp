@@ -14,8 +14,7 @@ ListaTareas::ListaTareas()
     siguienteId = 1;
 }
 
-// CREAR TAREA DEL TIPO CORRECTO
-// La fecha limite decide que clase hija se crea.
+// --- CREAR TAREA ---
 unique_ptr<Tarea> ListaTareas::crearTarea(
     const string& titulo,
     const string& descripcion,
@@ -23,6 +22,7 @@ unique_ptr<Tarea> ListaTareas::crearTarea(
     const string& fechaLimite
 )
 {
+    // Tarea sin fecha limite
     if (fechaLimite.empty())
     {
         return make_unique<TareaSinFecha>(
@@ -32,6 +32,7 @@ unique_ptr<Tarea> ListaTareas::crearTarea(
         );
     }
 
+    // tarea con fecha limite
     return make_unique<TareaConFecha>(
         titulo,
         descripcion,
@@ -40,7 +41,7 @@ unique_ptr<Tarea> ListaTareas::crearTarea(
     );
 }
 
-// BUSCAR POSICION EN EL VECTOR
+// Posicionamiento de la tarea
 int ListaTareas::buscarPosicion(int id) const
 {
     for (size_t i = 0; i < tareas.size(); i++)
@@ -54,7 +55,7 @@ int ListaTareas::buscarPosicion(int id) const
     return -1;
 }
 
-// AÑADIR TAREA
+// Validacion de la tarea
 int ListaTareas::agregarTarea(unique_ptr<Tarea> tarea)
 {
     if (!tarea)
@@ -75,12 +76,10 @@ int ListaTareas::agregarTarea(unique_ptr<Tarea> tarea)
     if (buscarPosicion(id) != -1)
     {
         throw invalid_argument(
-            "Ya existe una tarea con ese ID."
+            "Ya existe una tarea con ese ID." // diseño BASE DE DATOS 
         );
     }
 
-    // El siguiente ID siempre queda despues del mas grande,
-    // asi nunca se repite un ID (aunque venga de la base de datos).
     if (id >= siguienteId)
     {
         siguienteId = id + 1;
@@ -91,7 +90,6 @@ int ListaTareas::agregarTarea(unique_ptr<Tarea> tarea)
     return id;
 }
 
-// BUSCAR TAREA
 Tarea* ListaTareas::buscarTarea(int id) const
 {
     int posicion = buscarPosicion(id);
@@ -111,12 +109,11 @@ bool ListaTareas::existeTarea(int id) const
 
 int ListaTareas::obtenerUltimoId() const
 {
-    return siguienteId - 1;
+    return siguienteId - 1; 
 }
 
-// EDITAR TAREA
-// Se crea un objeto nuevo con los datos nuevos (los constructores validan).
-// Si algo falla, la tarea original queda igual.
+// --- EDITAR TAREA ---
+
 unique_ptr<Tarea> ListaTareas::crearVersionEditada(
     int id,
     const string& titulo,
@@ -129,12 +126,12 @@ unique_ptr<Tarea> ListaTareas::crearVersionEditada(
 
     if (!original)
     {
-        return nullptr;
+        return nullptr; 
     }
 
     unique_ptr<Tarea> editada;
 
-    // Se conserva la fecha de creacion original.
+    // Se conserva la fecha de creacion original
     if (fechaLimite.empty())
     {
         editada = make_unique<TareaSinFecha>(
@@ -155,7 +152,7 @@ unique_ptr<Tarea> ListaTareas::crearVersionEditada(
         );
     }
 
-    // Se conservan ID, estado y papelera.
+    // Se conservan ID y estado
     editada->asignarId(original->obtenerId());
     editada->modificarEstado(original->obtenerEstado());
 
@@ -205,7 +202,7 @@ bool ListaTareas::editarTarea(
     return reemplazarTarea(move(editada));
 }
 
-// CAMBIAR ESTADO
+// --- CAMBIAR ESTADO ---
 bool ListaTareas::cambiarEstado(
     int id,
     Estado nuevoEstado
@@ -223,7 +220,9 @@ bool ListaTareas::cambiarEstado(
     return true;
 }
 
-// PAPELERA
+// --- PAPELERA ---
+
+// manda una tarea a papelera por id
 bool ListaTareas::moverAPapelera(int id)
 {
     Tarea* tarea = buscarTarea(id);
@@ -238,6 +237,7 @@ bool ListaTareas::moverAPapelera(int id)
     return true;
 }
 
+// saca la tarea de la papelera por id
 bool ListaTareas::recuperar(int id)
 {
     Tarea* tarea = buscarTarea(id);
@@ -252,7 +252,7 @@ bool ListaTareas::recuperar(int id)
     return true;
 }
 
-// Los IDs de las demas tareas se conservan.
+// Los IDs de las demas tareas se conservan
 bool ListaTareas::eliminarPermanente(int id)
 {
     int posicion = buscarPosicion(id);
@@ -267,6 +267,9 @@ bool ListaTareas::eliminarPermanente(int id)
     return true;
 }
 
+// --- EXTRAS INTERFAZ --- 
+
+// listado de tareas en papelera
 vector<Tarea*> ListaTareas::obtenerPapelera() const
 {
     vector<Tarea*> papelera;
@@ -282,8 +285,8 @@ vector<Tarea*> ListaTareas::obtenerPapelera() const
     return papelera;
 }
 
-// LISTADOS
-// Cada listado se ordena con std::sort usando la sobrecarga de <.
+// --- LISTADOS DE TAREAS ---
+
 vector<Tarea*> ListaTareas::obtenerTareas(
     FiltroTareas filtro
 ) const
@@ -299,19 +302,21 @@ vector<Tarea*> ListaTareas::obtenerTareas(
             continue;
         }
 
-        bool cumple = true;
+        // Filtro
+        int opcion = static_cast<int>(filtro);
 
-        if (filtro == FiltroTareas::CON_FECHA)
+        bool cumple = true; // 0 = todas las tareas
+
+        if (opcion == 1)  // tareas con fecha
         {
             cumple = tarea->tieneFechaLimite();
         }
-        else if (filtro == FiltroTareas::PRIORITARIAS)
+        else if (opcion == 2) // tareas prioritarias
         {
             cumple = tarea->esPrioritaria();
         }
-        else if (filtro == FiltroTareas::PRIORITARIAS_CON_FECHA)
+        else if (opcion == 3) // tareas prioritarias con fecha
         {
-            // Deben cumplir las dos condiciones.
             cumple = tarea->tieneFechaLimite() && tarea->esPrioritaria();
         }
 
@@ -321,7 +326,7 @@ vector<Tarea*> ListaTareas::obtenerTareas(
         }
     }
 
-    // Orden natural: por ID (sobrecarga de < en Tarea).
+    //ordena de menor a mayor por fecha de creacion 
     sort(
         vista.begin(),
         vista.end(),
@@ -332,7 +337,6 @@ vector<Tarea*> ListaTareas::obtenerTareas(
     );
 
     // Los listados con fecha se ordenan por fecha limite
-    // (sobrecarga de < en TareaConFecha). Aqui todas tienen fecha.
     if (filtro == FiltroTareas::CON_FECHA ||
         filtro == FiltroTareas::PRIORITARIAS_CON_FECHA)
     {
@@ -352,7 +356,7 @@ vector<Tarea*> ListaTareas::obtenerTareas(
     return vista;
 }
 
-// TAREAS POR ESTADO (una columna del tablero)
+// --- TAREAS POR ESTADO ---
 vector<Tarea*> ListaTareas::obtenerPorEstado(Estado estado) const
 {
     vector<Tarea*> vista = obtenerTareas(FiltroTareas::TODAS);
@@ -369,7 +373,7 @@ vector<Tarea*> ListaTareas::obtenerPorEstado(Estado estado) const
     return resultado;
 }
 
-// CONTADORES
+// Contador de cada estado de tarea
 int ListaTareas::cantidad() const
 {
     int total = 0;
@@ -420,7 +424,7 @@ int ListaTareas::porcentajeProgreso() const
     return (cantidadCompletadas() * 100 + total / 2) / total;
 }
 
-// RESUMEN: "X tareas · Y completadas"
+// "X tareas, Y completadas"
 string ListaTareas::textoResumen() const
 {
     int total = cantidad();

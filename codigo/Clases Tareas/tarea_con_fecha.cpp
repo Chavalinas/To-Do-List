@@ -49,7 +49,6 @@ string TareaConFecha::obtenerFechaLimite() const
 // Modificador
 bool TareaConFecha::modificarFechaLimite(const string& nuevaFecha)
 {
-    // Esta tarea siempre necesita una fecha limite.
     if (nuevaFecha.empty())
     {
         return false;
@@ -60,7 +59,6 @@ bool TareaConFecha::modificarFechaLimite(const string& nuevaFecha)
         return false;
     }
 
-    // Se guarda siempre con el mismo formato dd/mm/aaaa.
     fechaLimite = Fecha::desdeTexto(nuevaFecha).aTexto();
 
     return true;
@@ -91,7 +89,7 @@ string TareaConFecha::textoFechaLimite() const
     return fechaLimite;
 }
 
-// Las fechas de hoy vencen al terminar el dia.
+// "Las fechas de hoy vencen al terminar el dia"
 bool TareaConFecha::estaVencida() const
 {
     return Fecha::desdeTexto(fechaLimite) < Fecha::hoy();

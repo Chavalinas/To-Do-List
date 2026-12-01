@@ -1,12 +1,9 @@
 #pragma once
 
 #include <string>
-
 #include "Tarea.h"
 
-// Tarea que no tiene fecha limite.
-// Nunca se vence y muestra "Sin fecha limite".
-class TareaSinFecha : public Tarea
+class TareaSinFecha : public Tarea // clase hija de Tarea
 {
 public:
     TareaSinFecha(

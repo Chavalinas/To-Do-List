@@ -1,8 +1,7 @@
 #pragma once
-
 #include <string>
 
-// Estados posibles de una tarea (una columna del tablero cada uno).
+// Estados para una tarea 
 enum class Estado
 {
     PENDIENTE = 0,
@@ -37,15 +36,9 @@ inline std::string prioridadATexto(bool prioritaria)
     return "No prioritaria";
 }
 
-// Convierte un numero (0, 1 o 2) en Estado.
-// Sirve para datos que llegan como numero (por ejemplo, de la base de datos).
-// Lanza invalid_argument si el numero no es un estado valido.
-Estado estadoDesdeEntero(int valor);
+Estado estadoDesdeEntero(int valor); // Convierte numero a estado
 
-// Clase base abstracta: guarda lo que tienen en comun todas las tareas.
-// Las hijas se distinguen por la fecha limite:
-//   TareaSinFecha  -> no tiene fecha limite
-//   TareaConFecha  -> tiene fecha limite obligatoria
+// --- CLASE BASE --- //
 class Tarea
 {
 protected:
@@ -55,24 +48,17 @@ protected:
     std::string fechaCreacion;
     int id;
 
-    // Toda tarea es prioritaria o no prioritaria.
     bool prioritaria;
-
-    // Una tarea en la papelera conserva su estado,
-    // asi ese estado funciona como su "estado anterior" al recuperarla.
     bool enPapelera;
 
 public:
-    // La fecha de creacion se genera automaticamente.
-    // Lanza invalid_argument si el titulo esta vacio (o solo espacios),
-    // si pasa de 100 caracteres o si la descripcion pasa de 1,000.
+
     Tarea(
         const std::string& titulo,
         const std::string& descripcion,
         bool prioritaria = false
     );
 
-    // Usa una fecha de creacion ya obtenida (por ejemplo, de la base de datos).
     Tarea(
         const std::string& titulo,
         const std::string& descripcion,
@@ -80,9 +66,9 @@ public:
         const std::string& fechaCreacion
     );
 
-    static std::string fechaActual();
+    static std::string fechaActual(); 
 
-    // Getters
+    // Getters 
     std::string obtenerTitulo() const;
     std::string obtenerDescripcion() const;
     Estado obtenerEstado() const;
@@ -91,41 +77,21 @@ public:
     bool esPrioritaria() const;
     bool estaEnPapelera() const;
 
-    // Modificadores (titulo y descripcion validan igual que el constructor)
-    void modificarTitulo(const std::string& nuevoTitulo);
+    // Modificadores 
+    void modificarTitulo(const std::string& nuevoTitulo); 
     void modificarDescripcion(const std::string& nuevaDescripcion);
     void modificarEstado(Estado nuevoEstado);
     void modificarPrioridad(bool nuevaPrioridad);
-
-    // El ID se asigna una sola vez.
     void asignarId(int nuevoId);
-
-    // Papelera
     void mandarAPapelera();
     void sacarDePapelera();
 
-    // Orden natural de las tareas: por ID (orden de creacion).
-    // Permite ordenar con std::sort.
-    bool operator<(const Tarea& otra) const;
-
-    // Polimorfismo: cada hija responde a su manera.
-    virtual bool tieneFechaLimite() const = 0;
-
-    // La fecha limite como texto, o "Sin fecha limite".
-    virtual std::string textoFechaLimite() const = 0;
-
-    // Indica si la fecha limite ya paso.
-    virtual bool estaVencida() const = 0;
-
-    virtual std::string obtenerTipo() const = 0;
-
-    // Vencida y no completada: es la que se pinta en rojo.
-    // Una tarea completada nunca se muestra como vencida.
-    bool seVeVencida() const;
-
-    // Muestra todos los datos de la tarea en consola.
-    // Usa los metodos virtuales, por eso sirve para cualquier hija.
+    bool operator<(const Tarea& otra) const; //sobrecarga (ordena las fechas de creacion)
+    virtual bool tieneFechaLimite() const = 0; // Indica si la tarea tiene fecha limite
+    virtual std::string textoFechaLimite() const = 0; // Fecha limte en string 
+    virtual bool estaVencida() const = 0; 
+    virtual std::string obtenerTipo() const = 0; // Devuelve el tipo de tarea (TareaSimple o TareaConFechaLimite)
+    bool seVeVencida() const; 
     virtual void mostrar() const;
-
-    virtual ~Tarea() = default;
+    virtual ~Tarea() = default; // Destructor de la clase
 };
