@@ -8,7 +8,7 @@
 // Interfaz (clase abstracta) de "donde se guardan las tareas".
 // TareaDAO la implementa con MySQL.
 // GestorTareas solo conoce esta interfaz, asi puede funcionar
-// con la base de datos o sin ella (por ejemplo, en las pruebas).
+// con la base de datos o sin ella.
 class RepositorioTareas
 {
 public:

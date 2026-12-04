@@ -154,10 +154,9 @@ Las tablas agrupan archivos relacionados para facilitar su consulta.
 | `menu/Menu.cpp` | Implementa las opciones y la interacción por consola. |
 | `menu/menusesion.h` | Declara el menú de acceso a cuentas. |
 | `menu/menusesion.cpp` | Implementa las opciones de registro e inicio de sesión. |
-| `menu/main_sin_bd.cpp` | Inicia la versión de consola que trabaja en memoria. |
 | `To-do list.cpp` | Punto de entrada de la versión de consola con base de datos. |
 
-### Validaciones, mensajes y pruebas
+### Validaciones y mensajes
 
 | Archivo | Descripción |
 |---|---|
@@ -165,7 +164,6 @@ Las tablas agrupan archivos relacionados para facilitar su consulta.
 | `Validaciones y Mensajes/Validaciones.cpp` | Implementa la comprobación de entradas. |
 | `Validaciones y Mensajes/mensajes.h` | Declara las funciones de presentación de mensajes. |
 | `Validaciones y Mensajes/mensajes.cpp` | Centraliza los mensajes de consola. |
-| `Validaciones y Mensajes/Pruebas.cpp` | Contiene las comprobaciones de la lógica del programa. |
 
 </details>
 
@@ -266,7 +264,7 @@ Cada carpeta es una parte de la interfaz. Dentro de cada `.cpp` el código va en
 
 | Archivo | Descripción |
 |---|---|
-| `xmake.lua` | Define los objetivos de consola y pruebas. |
+| `xmake.lua` | Define los objetivos de consola. |
 | `To-do List.slnx` | Archivo de solución para Visual Studio. |
 | `To-do List.vcxproj` | Configuración del proyecto de C++ para Visual Studio. |
 | `.env.example` | Plantilla de las variables de configuración. |
@@ -287,7 +285,7 @@ El archivo `.env` se configura localmente y no debe contenerse en los archivos p
 - Compilador de C++ compatible con el proyecto.
 - Qt y Qt Creator para trabajar con la interfaz.
 - CMake para compilar la aplicación gráfica.
-- Xmake para compilar la consola y las pruebas.
+- Xmake para compilar la consola.
 - MariaDB y su biblioteca de desarrollo.
 - Git para descargar el repositorio.
 
@@ -385,27 +383,9 @@ El nombre del ejecutable corresponde al objetivo definido en `interfaz/CMakeList
 <details>
 <summary><strong>Compilar y ejecutar la versión de consola</strong></summary>
 
-**Con base de datos:**
-
 ```bash
 xmake build todo
 xmake run todo
-```
-
-**Sin base de datos:**
-
-```bash
-xmake build todo_sin_bd
-xmake run todo_sin_bd
-```
-
-La versión sin base de datos mantiene las tareas en memoria durante la ejecución.
-
-**Pruebas:**
-
-```bash
-xmake build pruebas
-xmake run pruebas
 ```
 
 </details>

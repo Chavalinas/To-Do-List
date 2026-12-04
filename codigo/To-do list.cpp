@@ -10,7 +10,7 @@
 
 #include "Validaciones y Mensajes/Validaciones.h"
 #include "menu/menu.h"
-#include "menu/menuszesion.h"
+#include "menu/menusesion.h"
 #include "Gestor/GestorTareas.h"
 
 #include "../Base de datos/config_mysql.h"
@@ -21,7 +21,6 @@
 using namespace std;
 
 // Programa principal CON base de datos.
-// (Para probar sin MySQL esta "menu/main_sin_bd.cpp".)
 int main()
 {
 #ifdef _WIN32

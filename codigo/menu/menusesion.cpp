@@ -8,7 +8,7 @@
 
 using namespace std;
 
-// Pide un entero y repite si el dato no es valido.
+
 static int pedirOpcion(int maximo)
 {
     while (true)
@@ -28,7 +28,7 @@ static int pedirOpcion(int maximo)
     }
 }
 
-// Lee texto (puede quedar vacio; quien lo llama lo valida).
+// Lee texto (puede quedar vacio; quien lo llama lo valida)
 static string pedirTexto(const string& mensaje)
 {
     while (true)

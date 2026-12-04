@@ -20,13 +20,15 @@
 
 using namespace std;
 
-// Anchos de las columnas.
+// Anchos de las columnas
 const int ANCHO_ID = 6;
 const int ANCHO_TITULO = 34;
 const int ANCHO_PRIORIDAD = 15;
 const int ANCHO_FECHA = 22;
 
-// Recorta un texto largo y le pone "..." para que quepa en la columna.
+//DISEÑO DE PANTALLA 
+
+// Recorta un texto largo (añade "..." al final)
 static string recortarParaColumna(const string& texto, size_t maximo)
 {
     if (contarCaracteres(texto) <= maximo)
@@ -34,8 +36,6 @@ static string recortarParaColumna(const string& texto, size_t maximo)
         return texto;
     }
 
-    // Avanza caracter por caracter (no byte por byte) para no
-    // cortar una letra con acento a la mitad.
     size_t caracteres = 0;
     size_t i = 0;
 
@@ -55,8 +55,6 @@ static string recortarParaColumna(const string& texto, size_t maximo)
     return texto.substr(0, i) + "...";
 }
 
-// Rellena con espacios contando caracteres reales (no bytes),
-// asi las columnas quedan alineadas aunque haya acentos.
 static string columna(const string& texto, size_t ancho)
 {
     string recortado = recortarParaColumna(texto, ancho - 1);
@@ -71,7 +69,7 @@ Menu::Menu(GestorTareas& gestor, const Usuario* usuario)
 {
 }
 
-// ------------------- MENU PRINCIPAL ------------------------------
+// ---MENU PRINCIPAL ---
 
 void Menu::mostrarMenu()
 {
@@ -153,7 +151,7 @@ bool Menu::ejecutar()
     }
 }
 
-// ------------------- TABLERO ------------------------------
+// --- TABLERO ---
 
 // Muestra las tres columnas con sus contadores.
 void Menu::mostrarTablero()
@@ -214,7 +212,7 @@ void Menu::mostrarTablero()
     mensajes::showmessage(oss.str());
 }
 
-// ------------------- AÑADIR ------------------------------
+// --- FUNCION AÑADIR ---
 
 void Menu::agregarTarea()
 {
@@ -268,7 +266,7 @@ void Menu::agregarTarea()
     pausar();
 }
 
-// ------------------- DETALLE, EDITAR Y ELIMINAR ------------------------------
+// --- FUNCION DETALLE, EDITAR Y ELIMINAR ---
 
 void Menu::verDetalle()
 {
@@ -307,7 +305,7 @@ void Menu::verDetalle()
     }
 }
 
-// Pide los datos nuevos. Enter conserva el dato actual.
+// --- FUNCION EDITAR TAREA ---
 void Menu::editarTarea(int id)
 {
     Tarea* tarea = gestor.obtenerLista().buscarTarea(id);
@@ -376,7 +374,7 @@ void Menu::editarTarea(int id)
     pausar();
 }
 
-// Eliminar = enviar a la papelera.
+// --- FUNCION MANDAR UNA TAREA A PAPELERA --- 
 void Menu::mandarAPapelera(int id)
 {
     bool eliminar = pedirConfirmacion(
@@ -399,7 +397,7 @@ void Menu::mandarAPapelera(int id)
     pausar();
 }
 
-// ------------------- MOVER ------------------------------
+// --- MOVER TAREA EN EL TABLERO ---
 
 void Menu::moverTarea()
 {
@@ -432,7 +430,7 @@ void Menu::moverTarea()
     pausar();
 }
 
-// ------------------- PAPELERA ------------------------------
+// --- PAPELERA ---
 
 void Menu::verPapelera()
 {
@@ -486,7 +484,7 @@ void Menu::verPapelera()
 
         vector<int> ids = solicitarIdsPapelera();
 
-        // Sin tareas seleccionadas, Recuperar y Eliminar no hacen nada.
+        // Sin tareas seleccionadas, Recuperar y Eliminar no hacen nada
         if (ids.empty())
         {
             continue;
@@ -607,7 +605,7 @@ vector<int> Menu::solicitarIdsPapelera()
     }
 }
 
-// ------------------- EXPORTAR ------------------------------
+// --- EXPORTAR TAREAS ---
 
 void Menu::exportarTareas()
 {
@@ -639,8 +637,6 @@ void Menu::exportarTareas()
 
     FiltroTareas filtro = filtros[opcion - 1];
 
-    // Exporta todas las que correspondan, de cualquier estado
-    // (sin la papelera; las vencidas tambien se incluyen).
     vector<Tarea*> tareas = gestor.obtenerLista().obtenerTareas(filtro);
 
     if (tareas.empty())
@@ -662,13 +658,11 @@ void Menu::exportarTareas()
         ruta = "tareas.json";
     }
 
-    // Siempre con extension .json
     if (ruta.size() < 5 || ruta.substr(ruta.size() - 5) != ".json")
     {
         ruta += ".json";
     }
 
-    // Si ya existe, se pregunta antes de reemplazarlo.
     if (std::ifstream(ruta).good()
         && !pedirConfirmacion("El archivo ya existe. ¿Reemplazarlo? (s/n): "))
     {
@@ -696,7 +690,7 @@ void Menu::exportarTareas()
     pausar();
 }
 
-// ------------------- MI CUENTA ------------------------------
+// --- FUNCION DE CUENTA ---
 
 // Regresa true si el usuario cerro sesion.
 bool Menu::verCuenta()
@@ -723,9 +717,8 @@ bool Menu::verCuenta()
     return pedirConfirmacion("\n¿Cerrar sesion? (s/n): ");
 }
 
-// --------------- SOLICITAR DATOS ----------------------
+// ---SOLICITAR DATOS ---
 
-// Solo acepta tareas del tablero (no las de la papelera).
 int Menu::solicitarId(const string& mensaje)
 {
     while (true)
@@ -782,7 +775,6 @@ string Menu::solicitarTitulo(const string& mensaje)
 }
 
 // SOLICITAR FECHA LIMITE
-// Se repite hasta tener una fecha valida.
 string Menu::solicitarFecha()
 {
     while (true)
@@ -810,7 +802,7 @@ string Menu::solicitarFecha()
     }
 }
 
-// --------------- FUNCIONES DE APOYO ----------------------
+// --- FUNCIONES DE APOYO ---
 
 void Menu::limpiarPantalla()
 {
@@ -861,7 +853,7 @@ void Menu::mostrarFalloGuardado()
     );
 }
 
-// --------------- LECTURAS CON REINTENTOS ----------------------
+// --- LECTURAS CON REINTENTOS ---
 
 int Menu::pedirEntero(
     const string& mensaje,

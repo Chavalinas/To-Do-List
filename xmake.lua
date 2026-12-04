@@ -4,7 +4,7 @@ add_rules("mode.debug", "mode.release")
 
 add_includedirs("include", "include/laserpants/dotenv")
 
--- Archivos de logica que usan los programas y las pruebas (no necesitan MySQL)
+-- Archivos de logica que usan los programas (no necesitan MySQL)
 local logica = {
     "codigo/Validaciones y Mensajes/Validaciones.cpp",
     "codigo/Validaciones y Mensajes/mensajes.cpp",
@@ -38,17 +38,3 @@ target("todo")
     -- (En Windows hay que apuntar a la carpeta del MySQL Connector/C.)
     add_includedirs("/usr/include/mysql")
     add_syslinks("mariadb")
-
--- Programa de consola SIN base de datos (tareas en memoria): xmake run todo_sin_bd
-target("todo_sin_bd")
-    set_kind("binary")
-    set_default(false)
-    add_files("codigo/menu/main_sin_bd.cpp", "codigo/menu/Menu.cpp")
-    add_files(table.unpack(logica))
-
--- Pruebas, con su propio main: xmake run pruebas
-target("pruebas")
-    set_kind("binary")
-    set_default(false)
-    add_files("codigo/Validaciones y Mensajes/Pruebas.cpp")
-    add_files(table.unpack(logica))

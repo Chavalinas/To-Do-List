@@ -7,8 +7,7 @@
 #include "../Gestor/GestorTareas.h"
 #include "../Usuarios/Usuario.h"
 
-// Menu de consola del To-Do List.
-// Todo cambio pasa por GestorTareas (que guarda en la base si hay una).
+// Menu (Interfaz)
 class Menu
 {
 private:
