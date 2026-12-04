@@ -191,46 +191,64 @@ Las tablas agrupan archivos relacionados para facilitar su consulta.
 <details>
 <summary><strong>📁 interfaz — Aplicación gráfica en Qt</strong></summary>
 
-### Ventana principal
+Cada carpeta es una parte de la interfaz. Dentro de cada `.cpp` el código va en el mismo orden: **1. Diseño** (colores, textos y tamaños de cada apartado), **2. Animaciones**, **3. Conexiones** (botones) y **4. Funciones**. Los `.ui` solo indican dónde va cada elemento; todo el diseño está en el `.cpp`.
+
+### Main
 
 | Archivo | Descripción |
 |---|---|
-| `principal/main.cpp` | Inicializa la aplicación e integra sus componentes. |
-| `principal/ventanaprincipal.h` | Declara el comportamiento del tablero principal. |
-| `principal/ventanaprincipal.cpp` | Implementa sus acciones, actualización y movimiento de tareas. |
-| `principal/ventanaprincipal.ui` | Define la distribución visual del tablero. |
-| `principal/tarjetatarea.h` | Declara el componente visual de una tarea. |
-| `principal/tarjetatarea.cpp` | Implementa la presentación e interacción de las tarjetas. |
-| `principal/etiquetarecortada.h` | Declara una etiqueta para presentar texto recortado. |
-| `principal/etiquetarecortada.cpp` | Implementa el ajuste del texto al espacio disponible. |
+| `Main/main.cpp` | Diseño general de la app, conexión con la base de datos (`.env`) y cambio entre pantallas. |
+| `Main/herramientas.h` | Declara las herramientas compartidas: `EtiquetaRecortada`, avisos y escala de la ventana. |
+| `Main/herramientas.cpp` | Recorta textos con "...", muestra mini ventanas de aviso y ajusta medidas al tamaño de la ventana. |
 
-### Formularios y acceso
+### Pantalla principal
 
 | Archivo | Descripción |
 |---|---|
-| `añadir tarea/paneltarea.h` | Declara el formulario de creación y edición. |
-| `añadir tarea/paneltarea.cpp` | Implementa la captura y validación de los datos de la tarea. |
-| `añadir tarea/paneltarea.ui` | Define el diseño del formulario. |
-| `inicio de sesion/pantallasesion.h` | Declara la pantalla de inicio de sesión. |
-| `inicio de sesion/pantallasesion.cpp` | Implementa el acceso desde la interfaz gráfica. |
-| `inicio de sesion/pantallasesion.ui` | Define el formulario de inicio de sesión. |
-| `inicio de sesion/pantallaregistro.h` | Declara la pantalla de registro. |
-| `inicio de sesion/pantallaregistro.cpp` | Implementa la captura y validación del registro. |
-| `inicio de sesion/pantallaregistro.ui` | Define el formulario de creación de cuenta. |
+| `Pantalla principal/pantallaprincipal.h` | Declara el tablero y sus botones (Mi cuenta, Nueva tarea, Papelera, Exportar). |
+| `Pantalla principal/pantallaprincipal.cpp` | Diseño del tablero y de las tarjetas, sus animaciones, el movimiento de tareas y los botones. |
+| `Pantalla principal/pantallaprincipal.ui` | Define la distribución del tablero. |
 
-### Paneles adicionales
+### Añadir tarea
 
 | Archivo | Descripción |
 |---|---|
-| `extras/panelcuenta.h` | Declara el panel de información de la cuenta. |
-| `extras/panelcuenta.cpp` | Implementa la consulta del perfil y sus acciones. |
-| `extras/panelcuenta.ui` | Define el diseño del panel de cuenta. |
-| `extras/panelpapelera.h` | Declara el panel de tareas eliminadas. |
-| `extras/panelpapelera.cpp` | Implementa la selección, recuperación y eliminación. |
-| `extras/panelpapelera.ui` | Define el diseño de la papelera. |
-| `extras/panelexportar.h` | Declara el panel de opciones de exportación. |
-| `extras/panelexportar.cpp` | Implementa la selección de filtros y la solicitud de exportación. |
-| `extras/panelexportar.ui` | Define el diseño de las opciones de exportación. |
+| `Añadir tarea/panelanadirtarea.h` | Declara el formulario de creación y edición. |
+| `Añadir tarea/panelanadirtarea.cpp` | Diseño del formulario y del calendario, captura y validación de los datos. |
+| `Añadir tarea/panelanadirtarea.ui` | Define la distribución del formulario. |
+
+### Inicio y registro de sesion
+
+| Archivo | Descripción |
+|---|---|
+| `Inicio y registro de sesion/sesion.h` | Declara las pantallas de inicio de sesión y de registro. |
+| `Inicio y registro de sesion/sesion.cpp` | Diseño compartido por las dos pantallas, sus animaciones y la validación de los campos. |
+| `Inicio y registro de sesion/pantallainiciarsesion.ui` | Define la distribución del inicio de sesión. |
+| `Inicio y registro de sesion/pantallaregistrarse.ui` | Define la distribución del registro. |
+
+### Papelera
+
+| Archivo | Descripción |
+|---|---|
+| `Papelera/panelpapelera.h` | Declara el panel de tareas eliminadas. |
+| `Papelera/panelpapelera.cpp` | Diseño de la papelera, selección, recuperación y eliminación. |
+| `Papelera/panelpapelera.ui` | Define la distribución de la papelera. |
+
+### Exportacion
+
+| Archivo | Descripción |
+|---|---|
+| `Exportacion/panelexportar.h` | Declara el panel de exportación. |
+| `Exportacion/panelexportar.cpp` | Diseño de las opciones, selección del filtro y exportación a JSON. |
+| `Exportacion/panelexportar.ui` | Define la distribución de las opciones. |
+
+### Mi cuenta
+
+| Archivo | Descripción |
+|---|---|
+| `Mi cuenta/panelmicuenta.h` | Declara el panel "Mi cuenta". |
+| `Mi cuenta/panelmicuenta.cpp` | Diseño del panel, nombre y correo, y el botón "Cerrar sesión". |
+| `Mi cuenta/panelmicuenta.ui` | Define la distribución del panel. |
 
 ### Recursos y compilación
 

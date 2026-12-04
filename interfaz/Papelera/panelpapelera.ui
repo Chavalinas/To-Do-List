@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>PanelPapelera</class>
+ <widget class="QWidget" name="PanelPapelera">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>900</width><height>700</height></rect></property>
+  <property name="windowTitle"><string>Papelera</string></property>
+  <layout class="QVBoxLayout" name="layoutPapelera"><property name="spacing"><number>0</number></property><property name="leftMargin"><number>34</number></property><property name="topMargin"><number>26</number></property><property name="rightMargin"><number>30</number></property><property name="bottomMargin"><number>30</number></property>
+   <item><layout class="QHBoxLayout" name="filaTitulo"><property name="spacing"><number>18</number></property>
+    <item><widget class="QLabel" name="iconoTitulo"><property name="minimumSize"><size><width>48</width><height>48</height></size></property><property name="maximumSize"><size><width>48</width><height>48</height></size></property></widget></item>
+    <item><widget class="QLabel" name="tituloPapelera"><property name="text"><string>Papelera</string></property></widget></item>
+    <item><spacer name="estirarTitulo"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+    <item><widget class="QPushButton" name="botonCerrar"><property name="minimumSize"><size><width>44</width><height>44</height></size></property><property name="maximumSize"><size><width>44</width><height>44</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Cerrar</string></property><property name="icon"><iconset resource="../recursos.qrc"><normaloff>:/iconos/cerrar.svg</normaloff>:/iconos/cerrar.svg</iconset></property><property name="iconSize"><size><width>32</width><height>32</height></size></property></widget></item>
+   </layout></item>
+   <item><spacer name="espacioLista"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>24</height></size></property></spacer></item>
+   <item><widget class="QScrollArea" name="desplazamientoPapelera"><property name="frameShape"><enum>QFrame::Shape::NoFrame</enum></property><property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum></property><property name="widgetResizable"><bool>true</bool></property>
+    <widget class="QWidget" name="contenedorPapelera">
+     <layout class="QVBoxLayout" name="listaPapelera"><property name="spacing"><number>14</number></property><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>4</number></property><property name="bottomMargin"><number>0</number></property>
+      <item><widget class="QLabel" name="textoVacio"><property name="minimumSize"><size><width>0</width><height>120</height></size></property><property name="text"><string>La papelera está vacía</string></property><property name="alignment"><set>Qt::AlignmentFlag::AlignCenter</set></property></widget></item>
+      <item><spacer name="estirarLista"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property></spacer></item>
+     </layout>
+    </widget>
+   </widget></item>
+   <item><spacer name="espacioBotones"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>26</height></size></property></spacer></item>
+   <item><layout class="QHBoxLayout" name="filaBotones"><property name="spacing"><number>18</number></property>
+    <item><widget class="QLabel" name="textoSeleccion"><property name="text"><string>0 tareas seleccionadas</string></property></widget></item>
+    <item><spacer name="estirarBotones"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+    <item><widget class="QPushButton" name="botonEliminar"><property name="minimumSize"><size><width>190</width><height>62</height></size></property><property name="maximumSize"><size><width>190</width><height>62</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Borrar para siempre las tareas seleccionadas</string></property><property name="text"><string>  Eliminar</string></property><property name="icon"><iconset resource="../recursos.qrc"><normaloff>:/iconos/papelera_roja.svg</normaloff>:/iconos/papelera_roja.svg</iconset></property><property name="iconSize"><size><width>30</width><height>30</height></size></property></widget></item>
+    <item><widget class="QPushButton" name="botonRecuperar"><property name="minimumSize"><size><width>210</width><height>62</height></size></property><property name="maximumSize"><size><width>210</width><height>62</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Regresar las tareas seleccionadas a su columna</string></property><property name="text"><string>  Recuperar</string></property><property name="icon"><iconset resource="../recursos.qrc"><normaloff>:/iconos/recuperar.svg</normaloff>:/iconos/recuperar.svg</iconset></property><property name="iconSize"><size><width>30</width><height>30</height></size></property></widget></item>
+   </layout></item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>botonCerrar</tabstop>
+  <tabstop>botonEliminar</tabstop>
+  <tabstop>botonRecuperar</tabstop>
+ </tabstops>
+ <resources><include location="../recursos.qrc"/></resources>
+ <connections/>
+</ui>

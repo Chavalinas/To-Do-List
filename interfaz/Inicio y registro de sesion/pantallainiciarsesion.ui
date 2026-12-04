@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>PantallaRegistro</class>
- <widget class="QWidget" name="PantallaRegistro">
+ <class>PantallaIniciarSesion</class>
+ <widget class="QWidget" name="PantallaIniciarSesion">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -11,150 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>To-Do List · Regístrate</string>
-  </property>
-  <property name="styleSheet">
-   <string>/* =========================================================
-   ESTILO DE LA PANTALLA "REGISTRATE"
-   Para editarlo en Design: clic derecho en la ventana -&gt; Cambiar hoja de estilo
-   ========================================================= */
-
-QWidget {
-    font-family: "Outfit";
-    color: #33140D;
-}
-
-/* ---------- Fondo de toda la ventana ---------- */
-QWidget#PantallaRegistro {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                                stop:0 #FBF3EB, stop:1 #F6E9DE);
-}
-
-/* ---------- Tarjeta del centro ---------- */
-#tarjetaRegistro {
-    background: #FFF8F2;
-    border: 2px solid #E6D3C5;
-    border-radius: 36px;
-}
-
-#tarjetaRegistro QLabel {
-    background: transparent;
-    border: none;
-}
-
-#tituloRegistro {
-    font-size: 60px;
-    font-weight: 700;
-    color: #2A0E08;
-}
-
-#etiquetaNombre, #etiquetaCorreo, #etiquetaContrasena {
-    font-size: 27px;
-    font-weight: 600;
-    color: #33140D;
-}
-
-/* ---------- Campos de texto ----------
-   Cada campo es un recuadro (cajaCorreo / cajaContrasena) con el
-   icono y el texto adentro. El recuadro lleva el borde. */
-#cajaNombre, #cajaCorreo, #cajaContrasena {
-    background: #FFFAF6;
-    border: 2px solid #E2CDBE;
-    border-radius: 14px;
-}
-
-#cajaNombre:hover, #cajaCorreo:hover, #cajaContrasena:hover {
-    border-color: #D7A37C;
-}
-
-/* El campo de adentro tiene el cursor */
-#cajaNombre[enfoque="true"], #cajaCorreo[enfoque="true"], #cajaContrasena[enfoque="true"] {
-    border: 3px solid #C98B5C;
-    background: #FFFDFB;
-}
-
-/* Campo con un dato incorrecto */
-#cajaNombre[error="true"], #cajaCorreo[error="true"], #cajaContrasena[error="true"] {
-    border: 2px solid #C8414F;
-}
-
-#cajaNombre[error="true"][enfoque="true"],
-#cajaCorreo[error="true"][enfoque="true"],
-#cajaContrasena[error="true"][enfoque="true"] {
-    border: 3px solid #C8414F;
-}
-
-#cajaNombre QLabel, #cajaCorreo QLabel {
-    background: transparent;
-    border: none;
-}
-
-QLineEdit {
-    background: transparent;
-    border: none;
-    padding: 0;
-    font-size: 26px;
-    color: #33140D;
-    selection-background-color: #EBC9AC;
-    selection-color: #2A0E08;
-    lineedit-password-character: 9679;
-}
-
-/* Ojo para ver u ocultar la contrasena */
-#botonOjo {
-    background: transparent;
-    border: none;
-    border-radius: 10px;
-}
-
-#botonOjo:hover {
-    background: rgba(201, 139, 92, 0.14);
-}
-
-/* Mensajes de error debajo de los campos */
-#errorNombre, #errorCorreo, #errorContrasena {
-    font-size: 21px;
-    color: #C8414F;
-}
-
-/* ---------- Boton "Crear cuenta" ---------- */
-#botonCrear {
-    background: #B87A4B;
-    color: #FFF8F2;
-    border: none;
-    border-radius: 16px;
-    font-size: 31px;
-    font-weight: 600;
-}
-
-#botonCrear:hover {
-    background: #A96D40;
-}
-
-#botonCrear:pressed {
-    background: #955E36;
-}
-
-/* ---------- "¿Ya tienes una cuenta? Inicia sesión" ---------- */
-#textoCuenta {
-    font-size: 26px;
-    color: #3B1E16;
-}
-
-#botonIniciaSesion {
-    background: transparent;
-    border: none;
-    padding: 0;
-    font-size: 26px;
-    font-weight: 600;
-    color: #B87A4B;
-    text-decoration: underline;
-}
-
-#botonIniciaSesion:hover {
-    color: #955E36;
-}
-</string>
+   <string>To-Do List · Iniciar sesión</string>
   </property>
   <layout class="QVBoxLayout" name="disposicionPantalla">
    <property name="spacing">
@@ -201,7 +58,7 @@ QLineEdit {
       </spacer>
      </item>
      <item>
-      <widget class="QFrame" name="tarjetaRegistro">
+      <widget class="QFrame" name="tarjetaSesion">
        <property name="minimumSize">
         <size>
          <width>760</width>
@@ -245,7 +102,7 @@ QLineEdit {
            </size>
           </property>
           <property name="pixmap">
-           <pixmap resource="recursos.qrc">:/iconos/usuario.svg</pixmap>
+           <pixmap resource="../recursos.qrc">:/iconos/usuario.svg</pixmap>
           </property>
           <property name="scaledContents">
            <bool>true</bool>
@@ -253,9 +110,9 @@ QLineEdit {
          </widget>
         </item>
         <item>
-         <widget class="QLabel" name="tituloRegistro">
+         <widget class="QLabel" name="tituloSesion">
           <property name="text">
-           <string>Regístrate</string>
+           <string>Iniciar sesión</string>
           </property>
           <property name="alignment">
            <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -273,115 +130,7 @@ QLineEdit {
           <property name="sizeHint" stdset="0">
            <size>
             <width>20</width>
-            <height>18</height>
-           </size>
-          </property>
-         </spacer>
-        </item>
-        <item>
-         <widget class="QLabel" name="etiquetaNombre">
-          <property name="text">
-           <string>Nombre</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <spacer name="separadorEtiquetaNombre">
-          <property name="orientation">
-           <enum>Qt::Orientation::Vertical</enum>
-          </property>
-          <property name="sizeType">
-           <enum>QSizePolicy::Policy::Fixed</enum>
-          </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>20</width>
-            <height>10</height>
-           </size>
-          </property>
-         </spacer>
-        </item>
-        <item>
-         <widget class="QFrame" name="cajaNombre">
-          <property name="minimumSize">
-           <size>
-            <width>0</width>
-            <height>68</height>
-           </size>
-          </property>
-          <layout class="QHBoxLayout" name="disposicionCajaNombre">
-           <property name="spacing">
-            <number>14</number>
-           </property>
-           <property name="leftMargin">
-            <number>20</number>
-           </property>
-           <property name="topMargin">
-            <number>0</number>
-           </property>
-           <property name="rightMargin">
-            <number>14</number>
-           </property>
-           <property name="bottomMargin">
-            <number>0</number>
-           </property>
-           <item>
-            <widget class="QLabel" name="iconoNombre">
-             <property name="minimumSize">
-              <size>
-               <width>30</width>
-               <height>30</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>30</width>
-               <height>30</height>
-              </size>
-             </property>
-             <property name="pixmap">
-              <pixmap resource="recursos.qrc">:/iconos/usuario.svg</pixmap>
-             </property>
-             <property name="scaledContents">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QLineEdit" name="campoNombre">
-             <property name="placeholderText">
-              <string>Tu nombre</string>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="errorNombre">
-          <property name="minimumSize">
-           <size>
-            <width>0</width>
-            <height>34</height>
-           </size>
-          </property>
-          <property name="text">
-           <string/>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <spacer name="separadorCamposNombre">
-          <property name="orientation">
-           <enum>Qt::Orientation::Vertical</enum>
-          </property>
-          <property name="sizeType">
-           <enum>QSizePolicy::Policy::Fixed</enum>
-          </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>20</width>
-            <height>6</height>
+            <height>30</height>
            </size>
           </property>
          </spacer>
@@ -448,7 +197,7 @@ QLineEdit {
               </size>
              </property>
              <property name="pixmap">
-              <pixmap resource="recursos.qrc">:/iconos/correo.svg</pixmap>
+              <pixmap resource="../recursos.qrc">:/iconos/correo.svg</pixmap>
              </property>
              <property name="scaledContents">
               <bool>true</bool>
@@ -547,7 +296,7 @@ QLineEdit {
               <enum>QLineEdit::EchoMode::Password</enum>
              </property>
              <property name="placeholderText">
-              <string>Mínimo 8 caracteres</string>
+              <string>Escribe tu contraseña</string>
              </property>
             </widget>
            </item>
@@ -575,7 +324,7 @@ QLineEdit {
               <string>Mostrar contraseña</string>
              </property>
              <property name="icon">
-              <iconset resource="recursos.qrc">
+              <iconset resource="../recursos.qrc">
                <normaloff>:/iconos/ojo.svg</normaloff>:/iconos/ojo.svg</iconset>
              </property>
              <property name="iconSize">
@@ -619,7 +368,7 @@ QLineEdit {
          </spacer>
         </item>
         <item>
-         <widget class="QPushButton" name="botonCrear">
+         <widget class="QPushButton" name="botonIniciar">
           <property name="minimumSize">
            <size>
             <width>0</width>
@@ -630,7 +379,7 @@ QLineEdit {
            <cursorShape>PointingHandCursor</cursorShape>
           </property>
           <property name="text">
-           <string>Crear cuenta</string>
+           <string>Iniciar sesión</string>
           </property>
           <property name="default">
            <bool>true</bool>
@@ -674,12 +423,12 @@ QLineEdit {
           <item>
            <widget class="QLabel" name="textoCuenta">
             <property name="text">
-             <string>¿Ya tienes una cuenta?</string>
+             <string>¿No tienes una cuenta?</string>
             </property>
            </widget>
           </item>
           <item>
-           <widget class="QPushButton" name="botonIniciaSesion">
+           <widget class="QPushButton" name="botonRegistrate">
             <property name="cursor">
              <cursorShape>PointingHandCursor</cursorShape>
             </property>
@@ -687,7 +436,7 @@ QLineEdit {
              <enum>Qt::FocusPolicy::TabFocus</enum>
             </property>
             <property name="text">
-             <string>Inicia sesión</string>
+             <string>Regístrate</string>
             </property>
            </widget>
           </item>
@@ -740,14 +489,13 @@ QLineEdit {
   </layout>
  </widget>
  <tabstops>
-  <tabstop>campoNombre</tabstop>
   <tabstop>campoCorreo</tabstop>
   <tabstop>campoContrasena</tabstop>
-  <tabstop>botonCrear</tabstop>
-  <tabstop>botonIniciaSesion</tabstop>
+  <tabstop>botonIniciar</tabstop>
+  <tabstop>botonRegistrate</tabstop>
  </tabstops>
  <resources>
-  <include location="recursos.qrc"/>
+  <include location="../recursos.qrc"/>
  </resources>
  <connections/>
 </ui>

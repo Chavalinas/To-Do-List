@@ -154,23 +154,29 @@ static unique_ptr<Tarea> reconstruirTarea(MYSQL_ROW fila)
 }
 
 // ----------------- CONSTRUCTOR ----------------- //
+// Solo guarda la referencia a la conexion
 TareaDAO::TareaDAO(BaseDAO& conexion) : db(conexion)
 {}
 
 // ----------------- INSERTAR TAREA ----------------- //
 
+// Guarda una tarea nueva y su relacion con el usuario.
+// Usa una transaccion: si algo falla, se deshace todo (ROLLBACK).
 int TareaDAO::insertar(
     const Tarea& tarea,
     int id_usuario)
 {
+    // Sin conexion no se puede guardar
     MYSQL* conexion = db.obtenerConexion();
 
     if (conexion == nullptr)
         return -1;
 
+    // Empieza la transaccion
     if (mysql_query(conexion, "START TRANSACTION") != 0)
         return -1;
 
+    // Datos de la tarea (con sus getters)
     string titulo = tarea.obtenerTitulo();
     string descripcion = tarea.obtenerDescripcion();
     string fechaCreacion = tarea.obtenerFechaCreacion();
@@ -181,6 +187,9 @@ int TareaDAO::insertar(
 
     int estado = static_cast<int>(tarea.obtenerEstado());
 
+    // Los ? se llenan despues con los datos (consulta preparada).
+    // STR_TO_DATE convierte "dd/mm/aaaa" al formato de MySQL.
+    // NULLIF(?, '') guarda NULL si el texto viene vacio.
     string consulta =
         "INSERT INTO tarea "
         "(nombre, descripcion, fecha_creacion, fecha_limite, "
@@ -190,10 +199,12 @@ int TareaDAO::insertar(
         "STR_TO_DATE(NULLIF(?, ''), '%d/%m/%Y'), "
         "NULLIF(?, ''), ?, ?)";
 
+    // Un parametro por cada ? de la consulta
     MYSQL_BIND parametros[7]{};
 
     unsigned long longitudes[6]{};
 
+    // Se llena cada ? en orden
     vincularTexto(parametros[0], titulo, longitudes[0]);
     vincularTexto(parametros[1], descripcion, longitudes[1]);
     vincularTexto(parametros[2], fechaCreacion, longitudes[2]);
@@ -202,6 +213,7 @@ int TareaDAO::insertar(
     vincularEntero(parametros[5], estado);
     vincularTexto(parametros[6], tipo, longitudes[5]);
 
+    // Si no se pudo guardar, se deshace la transaccion
     if (!ejecutarPreparada(conexion, consulta, parametros, 7))
     {
         mysql_query(conexion, "ROLLBACK");
@@ -211,6 +223,7 @@ int TareaDAO::insertar(
     // Recuperar el ID generado por AUTO_INCREMENT.
     int id_tarea = static_cast<int>(mysql_insert_id(conexion));
 
+    // Segundo paso: guardar de quien es la tarea
     string consultaRelacion =
         "INSERT INTO tarea_usuario (id_tarea, id_usuario) "
         "VALUES (?, ?)";
@@ -229,6 +242,7 @@ int TareaDAO::insertar(
         return -1;
     }
 
+    // COMMIT confirma los dos pasos juntos
     if (mysql_query(conexion, "COMMIT") != 0)
     {
         mysql_query(conexion, "ROLLBACK");
@@ -237,11 +251,13 @@ int TareaDAO::insertar(
 
     cout << "Tarea guardada correctamente." << endl;
 
+    // Regresa el ID que le dio la base
     return id_tarea;
 }
 
 // ----------------- BUSCAR TAREA CON ID ----------------- //
 
+// Busca una tarea del usuario por su ID (solo si no esta en la papelera)
 unique_ptr<Tarea> TareaDAO::buscar_conId(
     int id_tarea,
     int id_usuario)
@@ -263,17 +279,20 @@ unique_ptr<Tarea> TareaDAO::buscar_conId(
         " AND tu.id_usuario = " + to_string(id_usuario) +
         " AND t.fecha_eliminacion IS NULL";
 
+    // Ejecuta la consulta; si falla, no hay tarea
     if (mysql_query(conexion, consulta.c_str()) != 0)
     {
         cerr << mysql_error(conexion) << endl;
         return nullptr;
     }
 
+    // Guarda el resultado de la consulta
     MYSQL_RES* resultado = mysql_store_result(conexion);
 
     if (resultado == nullptr)
         return nullptr;
 
+    // Toma la primera fila (si hay)
     MYSQL_ROW fila = mysql_fetch_row(resultado);
 
     unique_ptr<Tarea> tarea = nullptr;
@@ -291,6 +310,7 @@ unique_ptr<Tarea> TareaDAO::buscar_conId(
         }
     }
 
+    // Libera la memoria del resultado
     mysql_free_result(resultado);
 
     return tarea;
@@ -300,6 +320,7 @@ unique_ptr<Tarea> TareaDAO::buscar_conId(
 
 // papelera = false -> tareas del tablero (fecha_eliminacion IS NULL)
 // papelera = true  -> tareas de la papelera (fecha_eliminacion IS NOT NULL)
+// Funcion que comparten obtenerTareas y obtenerPapelera
 static vector<unique_ptr<Tarea>> consultarTareas(
     MYSQL* conexion,
     int id_usuario,
@@ -310,6 +331,7 @@ static vector<unique_ptr<Tarea>> consultarTareas(
     if (conexion == nullptr)
         return tareas;
 
+    // Elige que tareas traer segun el parametro papelera
     string condicion = papelera
         ? " AND t.fecha_eliminacion IS NOT NULL "
         : " AND t.fecha_eliminacion IS NULL ";
@@ -341,6 +363,7 @@ static vector<unique_ptr<Tarea>> consultarTareas(
 
     MYSQL_ROW fila;
 
+    // Recorre fila por fila y convierte cada una en una tarea
     while ((fila = mysql_fetch_row(resultado)) != nullptr)
     {
         try
@@ -364,6 +387,7 @@ static vector<unique_ptr<Tarea>> consultarTareas(
 
 // ----------------- OBTENER TODAS LAS TAREAS DEL USUARIO ----------------- //
 
+// Tareas del tablero del usuario
 vector<unique_ptr<Tarea>> TareaDAO::obtenerTareas(
     int id_usuario)
 {
@@ -372,6 +396,7 @@ vector<unique_ptr<Tarea>> TareaDAO::obtenerTareas(
 
 // ----------------- OBTENER LAS TAREAS DE LA PAPELERA ----------------- //
 
+// Tareas de la papelera del usuario
 vector<unique_ptr<Tarea>> TareaDAO::obtenerPapelera(
     int id_usuario)
 {
@@ -383,6 +408,7 @@ vector<unique_ptr<Tarea>> TareaDAO::obtenerPapelera(
 // enPapelera = true  -> fecha_eliminacion = NOW()
 // enPapelera = false -> fecha_eliminacion = NULL
 // El estado no se toca, asi al recuperarla vuelve a su columna.
+// Funcion que comparten moverAPapelera y recuperar
 static bool marcarPapelera(
     MYSQL* conexion,
     int id_tarea,
@@ -392,6 +418,7 @@ static bool marcarPapelera(
     if (conexion == nullptr)
         return false;
 
+    // NOW() es la fecha y hora de este momento
     string valor = enPapelera ? "NOW()" : "NULL";
 
     string consulta =
@@ -410,6 +437,7 @@ static bool marcarPapelera(
     return ejecutarPreparada(conexion, consulta, parametros, 2);
 }
 
+// Manda la tarea a la papelera (pone la fecha de eliminacion)
 bool TareaDAO::moverAPapelera(
     int id_tarea,
     int id_usuario)
@@ -417,6 +445,7 @@ bool TareaDAO::moverAPapelera(
     return marcarPapelera(db.obtenerConexion(), id_tarea, id_usuario, true);
 }
 
+// Saca la tarea de la papelera (quita la fecha de eliminacion)
 bool TareaDAO::recuperar(
     int id_tarea,
     int id_usuario)
@@ -426,6 +455,8 @@ bool TareaDAO::recuperar(
 
 // ----------------- ACTUALIZAR TAREA ----------------- //
 
+// Guarda los cambios de una tarea: nombre, descripcion, fecha limite,
+// prioridad, estado y tipo. Solo si la tarea es del usuario.
 bool TareaDAO::actualizarTarea(
     const Tarea& tarea,
     int id_usuario)
@@ -459,6 +490,7 @@ bool TareaDAO::actualizarTarea(
         "WHERE t.id_tarea = ? "
         "AND tu.id_usuario = ?";
 
+    // Un parametro por cada ? de la consulta
     MYSQL_BIND parametros[8]{};
 
     unsigned long longitudes[5]{};
@@ -482,6 +514,7 @@ bool TareaDAO::actualizarTarea(
 
 // ----------------- ELIMINAR TAREA (PERMANENTE) ----------------- //
 
+// Borra la tarea para siempre (dentro de una transaccion)
 bool TareaDAO::eliminarTarea(
     int id_tarea,
     int id_usuario)
@@ -514,6 +547,7 @@ bool TareaDAO::eliminarTarea(
         return false;
     }
 
+    // mysql_num_rows cuenta las filas: si hay alguna, la tarea es del usuario
     bool existe = mysql_num_rows(resultado) > 0;
 
     mysql_free_result(resultado);
@@ -573,6 +607,7 @@ bool TareaDAO::eliminarTarea(
         }
     }
 
+    // Confirma todos los cambios
     if (mysql_query(conexion, "COMMIT") != 0)
     {
         mysql_query(conexion, "ROLLBACK");

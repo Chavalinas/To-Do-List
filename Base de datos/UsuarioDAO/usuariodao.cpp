@@ -26,18 +26,22 @@ static string escapar(MYSQL* conexion, const string& texto)
 
 // ----------------- CONSTRUCTOR ----------------- //
 
+// Solo guarda la referencia a la conexion
 UsuarioDAO::UsuarioDAO(BaseDAO& conexion) : db(conexion)
 {}
 
 // ----------------- EXISTE CORREO ----------------- //
 
+// Revisa si ya hay una cuenta con ese correo (para no repetirlo)
 bool UsuarioDAO::existeCorreo(const string& correo)
 {
+    // Sin conexion no se puede consultar
     MYSQL* conexion = db.obtenerConexion();
 
     if (conexion == nullptr)
         return false;
 
+    // Busca el correo (sin espacios y escapado)
     string consulta =
         "SELECT id_usuario FROM usuario WHERE correo = '" +
         escapar(conexion, recortarEspacios(correo)) + "'";
@@ -54,6 +58,7 @@ bool UsuarioDAO::existeCorreo(const string& correo)
     if (resultado == nullptr)
         return false;
 
+    // Si hay al menos una fila, el correo ya existe
     bool existe = mysql_num_rows(resultado) > 0;
 
     mysql_free_result(resultado);
@@ -63,6 +68,7 @@ bool UsuarioDAO::existeCorreo(const string& correo)
 
 // ----------------- REGISTRAR ----------------- //
 
+// Guarda una cuenta nueva y regresa su ID (o -1 si fallo)
 int UsuarioDAO::registrar(
     const string& nombre,
     const string& correo,
@@ -88,11 +94,14 @@ int UsuarioDAO::registrar(
         return -1;
     }
 
+    // mysql_insert_id da el ID que genero AUTO_INCREMENT
     return static_cast<int>(mysql_insert_id(conexion));
 }
 
 // ----------------- INICIAR SESION ----------------- //
 
+// Busca la cuenta con ese correo y contraseña.
+// Regresa el usuario, o nullptr si no coinciden.
 unique_ptr<Usuario> UsuarioDAO::iniciarSesion(
     const string& correo,
     const string& contrasena)
@@ -121,6 +130,7 @@ unique_ptr<Usuario> UsuarioDAO::iniciarSesion(
     if (resultado == nullptr)
         return nullptr;
 
+    // Si no hay fila, el correo o la contraseña estan mal
     MYSQL_ROW fila = mysql_fetch_row(resultado);
 
     unique_ptr<Usuario> usuario = nullptr;
@@ -129,6 +139,7 @@ unique_ptr<Usuario> UsuarioDAO::iniciarSesion(
     {
         try
         {
+            // Crea el usuario con el ID, el nombre y el correo de la base
             usuario = make_unique<Usuario>(
                 atoi(fila[0]),
                 fila[1] ? fila[1] : "",

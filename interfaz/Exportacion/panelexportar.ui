@@ -4,162 +4,12 @@
  <widget class="QWidget" name="PanelExportar">
   <property name="geometry"><rect><x>0</x><y>0</y><width>760</width><height>760</height></rect></property>
   <property name="windowTitle"><string>Exportar tareas</string></property>
-  <property name="styleSheet"><string>/* =========================================================
-   ESTILO DE LA VENTANA "EXPORTAR TAREAS"
-   Para editarlo en Design: clic derecho en la ventana -&gt; Cambiar hoja de estilo
-   ========================================================= */
-
-QWidget {
-    font-family: "Outfit";
-    color: #33140D;
-}
-
-/* ---------- Fondo de la ventana ---------- */
-QWidget#PanelExportar {
-    background: #FDF4EC;
-    border: 1px solid #E6D3C5;
-    border-radius: 22px;
-}
-
-/* ---------- Titulo y boton cerrar ---------- */
-#tituloExportar {
-    font-size: 46px;
-    font-weight: 700;
-    color: #2A0E08;
-}
-
-#subtituloExportar {
-    font-size: 25px;
-    color: #5E4339;
-}
-
-#botonCerrar {
-    border: none;
-    background: transparent;
-    border-radius: 22px;
-}
-
-#botonCerrar:hover {
-    background: rgba(201, 139, 92, 0.14);
-}
-
-/* ---------- Cada opcion ---------- */
-QFrame[clase="opcion"] {
-    background: #FFFAF6;
-    border: 2px solid #E2CDBE;
-    border-radius: 12px;
-}
-
-QFrame[clase="opcion"]:hover {
-    border-color: #D7A37C;
-}
-
-/* La opcion elegida */
-QFrame[clase="opcion"][elegida="true"] {
-    background: #FFF6EE;
-    border-color: #CF9C76;
-}
-
-QRadioButton {
-    font-size: 28px;
-    font-weight: 600;
-    color: #2A0E08;
-    spacing: 16px;
-    background: transparent;
-}
-
-QRadioButton::indicator {
-    width: 26px;
-    height: 26px;
-    border: 2px solid #A88A77;
-    border-radius: 15px;
-    background: #FFFAF6;
-}
-
-QRadioButton::indicator:hover {
-    border-color: #C98B5C;
-}
-
-/* Elegida: circulo caramelo con punto en medio (mismo tamaño) */
-QRadioButton::indicator:checked {
-    border-color: #C98B5C;
-    background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
-                                stop:0 #C98B5C, stop:0.5 #C98B5C,
-                                stop:0.56 #FFFAF6, stop:1 #FFFAF6);
-}
-
-QLabel[clase="descripcionOpcion"] {
-    font-size: 23px;
-    color: #5E4339;
-    background: transparent;
-    border: none;
-    padding-left: 40px;
-}
-
-/* "No hay tareas que coincidan con esta opcion" */
-#textoSinTareas {
-    font-size: 24px;
-    font-weight: 500;
-    color: #C8414F;
-}
-
-/* ---------- Botones ---------- */
-#botonCancelar {
-    font-size: 27px;
-    font-weight: 600;
-    color: #8A5A3C;
-    background: #FFF8F2;
-    border: 2px solid #CDB09B;
-    border-radius: 12px;
-}
-
-#botonCancelar:hover {
-    border-color: #C98B5C;
-}
-
-#botonExportar {
-    font-size: 27px;
-    font-weight: 600;
-    color: #FFFFFF;
-    border: none;
-    border-radius: 12px;
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                stop:0 #CC8F5B, stop:1 #C1814B);
-}
-
-#botonExportar:hover {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                stop:0 #D69B68, stop:1 #C98953);
-}
-
-/* ---------- Avisos (reemplazar archivo, resultado) ---------- */
-QMessageBox {
-    background: #FDF4EC;
-}
-
-QMessageBox QLabel {
-    font-size: 22px;
-}
-
-QMessageBox QPushButton {
-    font-size: 20px;
-    min-width: 90px;
-    min-height: 38px;
-    border: 2px solid #CDB09B;
-    border-radius: 10px;
-    background: #FFF8F2;
-}
-
-QMessageBox QPushButton:hover {
-    border-color: #C98B5C;
-}
-</string></property>
   <layout class="QVBoxLayout" name="layoutExportar"><property name="spacing"><number>0</number></property><property name="leftMargin"><number>34</number></property><property name="topMargin"><number>26</number></property><property name="rightMargin"><number>30</number></property><property name="bottomMargin"><number>30</number></property>
    <item><layout class="QHBoxLayout" name="filaTitulo"><property name="spacing"><number>18</number></property>
     <item><widget class="QLabel" name="iconoTitulo"><property name="minimumSize"><size><width>48</width><height>48</height></size></property><property name="maximumSize"><size><width>48</width><height>48</height></size></property></widget></item>
     <item><widget class="QLabel" name="tituloExportar"><property name="text"><string>Exportar tareas</string></property></widget></item>
     <item><spacer name="estirarTitulo"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
-    <item><widget class="QPushButton" name="botonCerrar"><property name="minimumSize"><size><width>44</width><height>44</height></size></property><property name="maximumSize"><size><width>44</width><height>44</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Cerrar</string></property><property name="icon"><iconset resource="recursos.qrc"><normaloff>:/iconos/cerrar.svg</normaloff>:/iconos/cerrar.svg</iconset></property><property name="iconSize"><size><width>32</width><height>32</height></size></property></widget></item>
+    <item><widget class="QPushButton" name="botonCerrar"><property name="minimumSize"><size><width>44</width><height>44</height></size></property><property name="maximumSize"><size><width>44</width><height>44</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Cerrar</string></property><property name="icon"><iconset resource="../recursos.qrc"><normaloff>:/iconos/cerrar.svg</normaloff>:/iconos/cerrar.svg</iconset></property><property name="iconSize"><size><width>32</width><height>32</height></size></property></widget></item>
    </layout></item>
    <item><spacer name="espacioSubtitulo"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
    <item><widget class="QLabel" name="subtituloExportar"><property name="text"><string>Elige qué tareas quieres guardar en el archivo .json</string></property></widget></item>
@@ -193,7 +43,7 @@ QMessageBox QPushButton:hover {
    <item><layout class="QHBoxLayout" name="filaBotones"><property name="spacing"><number>18</number></property>
     <item><spacer name="estirarBotones"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property><property name="sizeType"><enum>QSizePolicy::Policy::Expanding</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
     <item><widget class="QPushButton" name="botonCancelar"><property name="minimumSize"><size><width>190</width><height>62</height></size></property><property name="maximumSize"><size><width>190</width><height>62</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="text"><string>Cancelar</string></property></widget></item>
-    <item><widget class="QPushButton" name="botonExportar"><property name="minimumSize"><size><width>210</width><height>62</height></size></property><property name="maximumSize"><size><width>210</width><height>62</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Elegir dónde guardar el archivo .json</string></property><property name="text"><string>  Exportar</string></property><property name="icon"><iconset resource="recursos.qrc"><normaloff>:/iconos/exportar_blanco.svg</normaloff>:/iconos/exportar_blanco.svg</iconset></property><property name="iconSize"><size><width>30</width><height>30</height></size></property></widget></item>
+    <item><widget class="QPushButton" name="botonExportar"><property name="minimumSize"><size><width>210</width><height>62</height></size></property><property name="maximumSize"><size><width>210</width><height>62</height></size></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Elegir dónde guardar el archivo .json</string></property><property name="text"><string>  Exportar</string></property><property name="icon"><iconset resource="../recursos.qrc"><normaloff>:/iconos/exportar_blanco.svg</normaloff>:/iconos/exportar_blanco.svg</iconset></property><property name="iconSize"><size><width>30</width><height>30</height></size></property></widget></item>
    </layout></item>
   </layout>
  </widget>
@@ -206,6 +56,6 @@ QMessageBox QPushButton:hover {
   <tabstop>botonExportar</tabstop>
   <tabstop>botonCerrar</tabstop>
  </tabstops>
- <resources><include location="recursos.qrc"/></resources>
+ <resources><include location="../recursos.qrc"/></resources>
  <connections/>
 </ui>

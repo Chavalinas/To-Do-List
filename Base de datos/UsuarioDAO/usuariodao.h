@@ -6,17 +6,19 @@
 
 // Registro e inicio de sesion en MySQL.
 //
-// Tabla que usa (ajustar los nombres si la base usa otros):
+// Tabla que usa:
 //   usuario(id_usuario INT AUTO_INCREMENT PRIMARY KEY,
-//           nombre VARCHAR(100),
-//           correo VARCHAR(255) UNIQUE,
-//           contrasena CHAR(64))      -- hash SHA-256, nunca texto plano
+//           nombre_usuario VARCHAR(100),
+//           correo VARCHAR(150) UNIQUE,
+//           contrasena_hash VARCHAR(255))   -- hash SHA-256, nunca texto plano
 class UsuarioDAO
 {
     private:
+        // Referencia a la conexion (es la misma que usa TareaDAO)
         BaseDAO& db;
 
     public:
+        // Constructor: recibe la conexion con la que va a trabajar
         UsuarioDAO(BaseDAO& conexion);
 
         // true si ya hay una cuenta con ese correo.

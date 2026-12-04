@@ -11,32 +11,44 @@ set(CMAKE_AUTORCC ON)
 
 qt_add_executable(interfaz
     WIN32 MACOSX_BUNDLE
-    "principal/main.cpp"
-    "inicio de sesion/pantallasesion.h"
-    "inicio de sesion/pantallasesion.cpp"
-    "inicio de sesion/pantallasesion.ui"
-    "inicio de sesion/pantallaregistro.h"
-    "inicio de sesion/pantallaregistro.cpp"
-    "inicio de sesion/pantallaregistro.ui"
-    "principal/ventanaprincipal.h"
-    "principal/ventanaprincipal.cpp"
-    "principal/ventanaprincipal.ui"
-    "añadir tarea/paneltarea.h"
-    "añadir tarea/paneltarea.cpp"
-    "añadir tarea/paneltarea.ui"
-    "extras/panelpapelera.h"
-    "extras/panelpapelera.cpp"
-    "extras/panelpapelera.ui"
-    "extras/panelcuenta.h"
-    "extras/panelcuenta.cpp"
-    "extras/panelcuenta.ui"
-    "extras/panelexportar.h"
-    "extras/panelexportar.cpp"
-    "extras/panelexportar.ui"
-    "principal/tarjetatarea.h"
-    "principal/tarjetatarea.cpp"
-    "principal/etiquetarecortada.h"
-    "principal/etiquetarecortada.cpp"
+
+    # Main: arranque, conexion a la base y herramientas compartidas
+    Main/main.cpp
+    Main/herramientas.h
+    Main/herramientas.cpp
+
+    # Pantalla principal (tablero y tarjetas)
+    "Pantalla principal/pantallaprincipal.h"
+    "Pantalla principal/pantallaprincipal.cpp"
+    "Pantalla principal/pantallaprincipal.ui"
+
+    # Añadir tarea (tambien sirve para editar)
+    "Añadir tarea/panelanadirtarea.h"
+    "Añadir tarea/panelanadirtarea.cpp"
+    "Añadir tarea/panelanadirtarea.ui"
+
+    # Inicio y registro de sesion
+    "Inicio y registro de sesion/sesion.h"
+    "Inicio y registro de sesion/sesion.cpp"
+    "Inicio y registro de sesion/pantallainiciarsesion.ui"
+    "Inicio y registro de sesion/pantallaregistrarse.ui"
+
+    # Papelera
+    Papelera/panelpapelera.h
+    Papelera/panelpapelera.cpp
+    Papelera/panelpapelera.ui
+
+    # Exportacion
+    Exportacion/panelexportar.h
+    Exportacion/panelexportar.cpp
+    Exportacion/panelexportar.ui
+
+    # Mi cuenta (cerrar sesion)
+    "Mi cuenta/panelmicuenta.h"
+    "Mi cuenta/panelmicuenta.cpp"
+    "Mi cuenta/panelmicuenta.ui"
+
+    # Imagenes y letras
     recursos.qrc
 
     # Logica del To-Do List (la misma que usa la consola)
@@ -59,15 +71,14 @@ qt_add_executable(interfaz
 )
 
 # Para poder incluir "Gestor/GestorTareas.h", "Clases Tareas/Tarea.h", etc.
-# "." para los widgets propios que usan los .ui (por ejemplo, EtiquetaRecortada).
+# y los archivos de cada carpeta de la interfaz (por ejemplo "herramientas.h",
+# que tambien usa panelmicuenta.ui para EtiquetaRecortada).
 target_include_directories(interfaz PRIVATE ../codigo .. .
-    "inicio de sesion" principal "añadir tarea" extras
+    Main "Pantalla principal" "Añadir tarea" "Inicio y registro de sesion"
+    Papelera Exportacion "Mi cuenta"
     ../include/laserpants/dotenv)
 
-# ---------- Libreria de MariaDB / MySQL (mysql.h) ----------
-# Linux: viene en el paquete "mariadb-libs" (Arch) o "libmariadb-dev" (Ubuntu).
-# Windows: instalar MySQL Connector/C o MariaDB Connector/C y pasar
-#          -DMYSQL_INCLUDE_DIR=... -DMYSQL_LIBRARY=... a CMake si no lo encuentra.
+# --- Libreria de MariaDB / MySQL (mysql.h) ---
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
     pkg_check_modules(MARIADB QUIET IMPORTED_TARGET libmariadb)
